@@ -1,7 +1,7 @@
 import { createApp } from 'vue'
 import './index.css'
 import './tailwind.css'
-import './lovable-theme.css'
+import './theme.css'
 import App from './App.vue'
 import router from './router'
 

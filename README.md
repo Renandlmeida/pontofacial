@@ -1,6 +1,6 @@
 # Sistema de Ponto com Reconhecimento Facial
 
-Frontend em React + Vite. O backend é desenvolvido separadamente — este app consome uma API REST.
+Frontend em Vue 3 + Vite. O backend é desenvolvido separadamente — este app consome uma API REST.
 
 ## Rodando
 
@@ -50,5 +50,5 @@ CORS deve permitir a origem do front (ex.: `http://localhost:5173`).
 
 - `src/api.js` — cliente da API + mock local
 - `src/face.js` — wrapper do face-api.js (modelos em `public/models`)
-- `src/components/Camera.jsx` — componente de câmera reutilizável
-- `src/pages/` — `Ponto.jsx` (bater ponto), `Cadastro.jsx`, `Admin.jsx`
+- `src/components/Camera.vue` — componente de câmera reutilizável
+- `src/pages/` — `Ponto.vue` (bater ponto), `Cadastro.vue`, `Admin.vue`
