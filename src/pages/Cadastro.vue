@@ -2,7 +2,8 @@
 import { ref, reactive } from 'vue'
 import Camera from '../components/Camera.vue'
 import { loadModels, getFaceDescriptor } from '../face'
-import { createEmployee } from '../api'
+import { createFuncionario } from '../api'
+import { DEPARTAMENTOS, JORNADAS, TIPOS_ACESSO } from '../utils/cpf'
 import {
   IconCamera,
   IconCheckCircle,
@@ -12,12 +13,24 @@ import {
   IconShieldCheck,
 } from '../components/Icons'
 
-const form = reactive({ nome: '', cargo: '', codigo: '' })
+const form = reactive({
+  nome: '',
+  cpf: '',
+  email: '',
+  telefone: '',
+  cargo: '',
+  departamento: '',
+  dataAdmissao: '',
+  jornada: 'clt_44',
+  tipoAcesso: 'ambos',
+  codigo: '',
+})
 const faceDescriptor = ref(null)
 const capturing = ref(false)
 const saving = ref(false)
 const msg = ref(null)
 const cameraRef = ref(null)
+const credencial = ref(null)
 
 const captureFace = async () => {
   const video = cameraRef.value?.getVideo()
@@ -41,26 +54,36 @@ const captureFace = async () => {
 }
 
 const handleSubmit = async () => {
-  if (!form.nome.trim() || !form.codigo.trim()) {
-    msg.value = { ok: false, text: 'Preencha os campos obrigatórios: nome completo e código de ponto.' }
+  if (!form.nome.trim() || !form.cpf.trim()) {
+    msg.value = { ok: false, text: 'Preencha os campos obrigatórios: nome completo e CPF.' }
     return
   }
   saving.value = true
   msg.value = null
   try {
-    await createEmployee({
+    const result = await createFuncionario({
       nome: form.nome.trim(),
+      cpf: form.cpf.trim(),
+      email: form.email.trim(),
+      telefone: form.telefone.trim(),
       cargo: form.cargo.trim(),
-      codigo: form.codigo.trim(),
+      departamento: form.departamento,
+      jornada: form.jornada,
+      tipoAcesso: form.tipoAcesso,
+      codigo: form.codigo.trim() || undefined,
       faceDescriptor: faceDescriptor.value,
     })
+    credencial.value = result.credencial
     msg.value = {
       ok: true,
-      text: `Profissional ${form.nome.trim()} cadastrado com sucesso!`,
+      text: `Funcionário ${form.nome.trim()} cadastrado com sucesso!`,
     }
-    form.nome = ''
-    form.cargo = ''
-    form.codigo = ''
+    // Limpa formulário
+    Object.keys(form).forEach(key => {
+      if (key === 'jornada') form[key] = '8h'
+      else if (key === 'tipoAcesso') form[key] = 'ambos'
+      else form[key] = ''
+    })
     faceDescriptor.value = null
   } catch (err) {
     msg.value = { ok: false, text: err.message }
@@ -177,6 +200,47 @@ const handleSubmit = async () => {
             </div>
 
             <div class="field">
+              <label for="emp-cpf" class="field-label">
+                CPF <span class="req">*</span>
+              </label>
+              <input
+                id="emp-cpf"
+                v-model="form.cpf"
+                name="cpf"
+                class="input mono"
+                placeholder="000.000.000-00"
+                inputmode="numeric"
+                autocomplete="off"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="emp-email" class="field-label">E-mail</label>
+              <input
+                id="emp-email"
+                v-model="form.email"
+                name="email"
+                type="email"
+                class="input"
+                placeholder="email@empresa.com"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="field">
+              <label for="emp-telefone" class="field-label">Telefone</label>
+              <input
+                id="emp-telefone"
+                v-model="form.telefone"
+                name="telefone"
+                class="input"
+                placeholder="(11) 99999-9999"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="field">
               <label for="emp-cargo" class="field-label">Cargo / Função</label>
               <input
                 id="emp-cargo"
@@ -189,8 +253,41 @@ const handleSubmit = async () => {
             </div>
 
             <div class="field">
+              <label for="emp-departamento" class="field-label">Departamento</label>
+              <select v-model="form.departamento" class="input">
+                <option value="">Selecione…</option>
+                <option v-for="d in DEPARTAMENTOS" :key="d.value" :value="d.value">{{ d.label }}</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="emp-admissao" class="field-label">Data de admissão</label>
+              <input
+                id="emp-admissao"
+                v-model="form.dataAdmissao"
+                name="dataAdmissao"
+                type="date"
+                class="input"
+              />
+            </div>
+
+            <div class="field">
+              <label for="emp-jornada" class="field-label">Jornada de trabalho</label>
+              <select v-model="form.jornada" class="input">
+                <option v-for="j in JORNADAS" :key="j.value" :value="j.value">{{ j.label }}</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="emp-tipo-acesso" class="field-label">Tipo de acesso</label>
+              <select v-model="form.tipoAcesso" class="input">
+                <option v-for="t in TIPOS_ACESSO" :key="t.value" :value="t.value">{{ t.label }}</option>
+              </select>
+            </div>
+
+            <div class="field">
               <label for="emp-codigo" class="field-label">
-                Código de ponto <span class="req">*</span>
+                Código de ponto
               </label>
               <input
                 id="emp-codigo"
@@ -201,14 +298,24 @@ const handleSubmit = async () => {
                 inputmode="numeric"
                 autocomplete="off"
                 spellcheck="false"
-                required
               />
-              <span class="input-hint">Utilizado como alternativa caso o reconhecimento facial não esteja disponível.</span>
+              <span class="input-hint">Opcional — gerado automaticamente se não informado.</span>
             </div>
 
             <div class="biometric-summary" :class="{ captured: faceDescriptor }">
               <span>Vínculo biométrico facial</span>
               <strong>{{ faceDescriptor ? 'Biometria vinculada' : 'Não capturada' }}</strong>
+            </div>
+
+            <div v-if="credencial" class="alert success" role="status" aria-live="polite">
+              <div class="alert-body">
+                <span class="alert-icon"><IconCheckCircle :size="18" /></span>
+                <div>
+                  <strong>Credenciais geradas:</strong><br>
+                  CPF: {{ credencial.cpf }}<br>
+                  Senha temporária: <strong class="mono">{{ credencial.senhaTemporaria }}</strong>
+                </div>
+              </div>
             </div>
 
             <div v-if="msg" class="alert" :class="msg.ok ? 'success' : 'error'" role="status" aria-live="polite">
@@ -226,7 +333,7 @@ const handleSubmit = async () => {
                 <span class="spinner-sm" aria-hidden="true"></span>
                 Salvando cadastro…
               </template>
-              <template v-else>Cadastrar profissional</template>
+              <template v-else>Cadastrar funcionário</template>
             </button>
           </form>
         </div>

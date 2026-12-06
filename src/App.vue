@@ -2,7 +2,7 @@
 import { onMounted, computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { loadModels } from './face'
-import { USE_MOCK } from './api'
+import { USE_MOCK, seedDemoData } from './api'
 import { authUser, funcUser, funcLoggedIn, logout, logoutFuncionario } from './auth'
 import {
   BrandLogo,
@@ -12,6 +12,7 @@ import {
   IconDashboard,
   IconChart,
   IconLogin,
+  IconClock,
 } from './components/Icons'
 
 const route = useRoute()
@@ -51,6 +52,7 @@ const handleLogout = () => {
 // Aquece o cache dos modelos de IA em background ao abrir o app
 onMounted(() => {
   loadModels().catch(() => {})
+  if (USE_MOCK) seedDemoData()
 })
 </script>
 
@@ -85,15 +87,16 @@ onMounted(() => {
       </router-link>
 
       <nav class="topbar-nav" aria-label="Navegação principal">
-        <router-link
-          v-if="funcLoggedIn"
-          to="/"
-          class="topbar-link"
-          :class="{ active: isActive('/', true) }"
-        >
-          <IconScanFace :size="17" />
-          <span>Bater ponto</span>
-        </router-link>
+        <template v-if="funcLoggedIn">
+          <router-link
+            to="/meus-registros"
+            class="topbar-link"
+            :class="{ active: isActive('/meus-registros') }"
+          >
+            <IconLogin :size="17" />
+            <span>Entrar</span>
+          </router-link>
+        </template>
         <template v-if="isAdmin">
           <router-link
             to="/cadastro"

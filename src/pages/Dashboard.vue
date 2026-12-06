@@ -1,141 +1,395 @@
-<script setup lang="ts">
-import { ref } from 'vue'
-import StatCard from '../dashboard/components/StatCard.vue'
-import BarChart from '../dashboard/components/BarChart.vue'
-import LineChart from '../dashboard/components/LineChart.vue'
-import RecordsTable from '../dashboard/components/RecordsTable.vue'
-import { employees, kpis, recentRecords, hoursWorked, attendanceRate, departmentShare } from '../dashboard/data'
+<script setup>
+import { ref, computed, onMounted } from 'vue'
+import { listEmployees, listPunchesRange, seedDemoData, USE_MOCK } from '../api'
+import {
+  getInitials,
+  formatTimeBR,
+  formatMethodLabel,
+  isFacialMethod,
+} from '../utils/format'
+import {
+  IconUsers,
+  IconClock,
+  IconChart,
+  IconRefresh,
+  IconUserPlus,
+  IconAlertCircle,
+  IconCheckCircle,
+} from '../components/Icons'
 
-const search = ref('')
+const isoDay = (d) => d.toISOString().slice(0, 10)
+const today = isoDay(new Date())
 
-const filteredRecords = ref(recentRecords)
+// Jornada padrão: entrada até 8h30 sem ser considerado atraso
+const LIMITE_ENTRADA = 8 * 60 + 30
 
-const onSearch = (q: string) => {
-  search.value = q
-  const term = q.trim().toLowerCase()
-  filteredRecords.value = term
-    ? recentRecords.filter(
-        (r) =>
-          r.employeeName.toLowerCase().includes(term) ||
-          r.department.toLowerCase().includes(term)
-      )
-    : recentRecords
+const employees = ref([])
+const punches = ref([])
+const loading = ref(true)
+const error = ref(null)
+
+const fetchData = async () => {
+  const [emps, todays] = await Promise.all([
+    listEmployees(),
+    listPunchesRange(today, today),
+  ])
+  return {
+    employees: emps,
+    punches: [...todays].sort((a, b) => a.criadoEm.localeCompare(b.criadoEm)),
+  }
 }
+
+const load = async () => {
+  loading.value = true
+  error.value = null
+  try {
+    if (USE_MOCK) await seedDemoData()
+    const data = await fetchData()
+    employees.value = data.employees
+    punches.value = data.punches
+  } catch (err) {
+    error.value = err.message
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(load)
+
+// Batidas de hoje agrupadas por funcionário (ordem cronológica)
+const punchesByEmp = computed(() => {
+  const map = new Map()
+  for (const p of punches.value) {
+    if (!map.has(p.funcionarioId)) map.set(p.funcionarioId, [])
+    map.get(p.funcionarioId).push(p)
+  }
+  return map
+})
+
+const firstEntradaAt = (list) => {
+  const e = list.find((p) => p.tipo === 'entrada')
+  if (!e) return null
+  const d = new Date(e.criadoEm)
+  return d.getHours() * 60 + d.getMinutes()
+}
+
+// Status de cada funcionário hoje
+const equipeHoje = computed(() =>
+  employees.value.map((e) => {
+    const list = punchesByEmp.value.get(e.id) || []
+    const last = list[list.length - 1] || null
+    const entradaMin = firstEntradaAt(list)
+    const status = !last ? 'ausente' : last.tipo === 'entrada' ? 'dentro' : 'fora'
+    const atrasado = entradaMin !== null && entradaMin > LIMITE_ENTRADA
+    return {
+      ...e,
+      status,
+      atrasado,
+      ultimaBatida: last,
+      batidas: list.length,
+    }
+  })
+)
+
+const kpis = computed(() => ({
+  naEmpresa: equipeHoje.value.filter((e) => e.status === 'dentro').length,
+  entradas: punches.value.filter((p) => p.tipo === 'entrada').length,
+  saidas: punches.value.filter((p) => p.tipo === 'saida').length,
+  atrasos: equipeHoje.value.filter((e) => e.atrasado).length,
+  semRegistro: equipeHoje.value.filter((e) => e.status === 'ausente').length,
+}))
+
+const pendencias = computed(() =>
+  equipeHoje.value.filter((e) => e.status === 'ausente' || e.atrasado)
+)
+
+const feedHoje = computed(() =>
+  [...punches.value].sort((a, b) => b.criadoEm.localeCompare(a.criadoEm))
+)
+
+const deptStats = computed(() => {
+  const map = new Map()
+  for (const e of employees.value) {
+    const dep = e.departamento || 'Sem departamento'
+    map.set(dep, (map.get(dep) || 0) + 1)
+  }
+  return [...map.entries()]
+    .map(([departamento, total]) => ({ departamento, total }))
+    .sort((a, b) => b.total - a.total || a.departamento.localeCompare(b.departamento, 'pt-BR'))
+})
+
+const statusLabel = { dentro: 'Na empresa', fora: 'Saiu', ausente: 'Sem registro' }
+const statusClass = { dentro: 'ok', fora: 'info', ausente: 'warn' }
 </script>
 
 <template>
-  <div class="dashboard-page page-shell">
-        <!-- Page heading -->
-        <div class="page-header">
-          <div>
-            <p class="page-eyebrow">Visão geral</p>
-            <h1 class="page-title">Como está a casa hoje.</h1>
-            <p class="page-subtitle">Um retrato honesto do dia: quem chegou, quem falta e como a semana está indo.</p>
+  <div class="page-shell">
+    <div class="page-header">
+      <div>
+        <p class="page-eyebrow">Visão geral</p>
+        <h1 class="page-title">Como está a casa agora.</h1>
+        <p class="page-subtitle">Quem está na empresa, quem falta e o que precisa de atenção hoje.</p>
+      </div>
+      <div class="page-actions">
+        <button type="button" class="btn btn-secondary" :disabled="loading" @click="load">
+          <IconRefresh :size="16" />
+          {{ loading ? 'Atualizando…' : 'Atualizar' }}
+        </button>
+        <router-link to="/relatorios" class="btn btn-secondary">Ver relatórios</router-link>
+        <router-link to="/cadastro" class="btn btn-primary">
+          <IconUserPlus :size="16" />
+          Novo funcionário
+        </router-link>
+      </div>
+    </div>
+
+    <div v-if="error" class="alert error" role="alert">
+      <div class="alert-body">
+        <span class="alert-icon"><IconAlertCircle :size="18" /></span>
+        <span>{{ error }}</span>
+      </div>
+    </div>
+
+    <!-- KPIs do dia -->
+    <section class="kpi-grid" aria-label="Resumo de hoje">
+      <div class="kpi-card">
+        <div>
+          <p class="kpi-label">Na empresa agora</p>
+          <p class="kpi-value">{{ kpis.naEmpresa }}</p>
+          <p class="kpi-sub">Última batida foi entrada</p>
+        </div>
+        <div class="kpi-icon green"><IconUsers :size="20" /></div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <p class="kpi-label">Entradas hoje</p>
+          <p class="kpi-value">{{ kpis.entradas }}</p>
+          <p class="kpi-sub">Marcações de entrada</p>
+        </div>
+        <div class="kpi-icon"><IconClock :size="20" /></div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <p class="kpi-label">Saídas hoje</p>
+          <p class="kpi-value">{{ kpis.saidas }}</p>
+          <p class="kpi-sub">Marcações de saída</p>
+        </div>
+        <div class="kpi-icon slate"><IconClock :size="20" /></div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <p class="kpi-label">Atrasos hoje</p>
+          <p class="kpi-value">{{ kpis.atrasos }}</p>
+          <p class="kpi-sub">Entrada após 8h30</p>
+        </div>
+        <div class="kpi-icon" :class="kpis.atrasos ? 'slate' : 'green'"><IconChart :size="20" /></div>
+      </div>
+    </section>
+
+    <div v-if="loading" class="empty-state">
+      <p class="empty-title">Carregando visão geral…</p>
+    </div>
+
+    <template v-else>
+      <!-- Status da equipe + pendências -->
+      <section class="view-grid">
+        <div class="panel" aria-label="Status da equipe hoje">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <div>
+                <h2 class="panel-title">Equipe hoje</h2>
+                <p class="panel-subtitle">Situação de cada pessoa no dia de hoje.</p>
+              </div>
+              <span class="count-pill">{{ equipeHoje.length }}</span>
+            </div>
           </div>
-          <div class="page-actions dashboard-actions">
-            <input v-model="search" class="search-input dashboard-search" type="search" placeholder="Buscar nos registros" aria-label="Buscar nos registros" @input="onSearch(search)" />
-            <router-link to="/relatorios" class="btn btn-secondary">Ver relatórios</router-link>
-            <router-link to="/cadastro" class="btn btn-primary">+ Novo funcionário</router-link>
+
+          <div v-if="equipeHoje.length === 0" class="empty-state">
+            <p class="empty-title">Nenhum funcionário cadastrado</p>
+            <p class="empty-desc">Cadastre a equipe para acompanhar o ponto diário.</p>
+          </div>
+
+          <ul v-else class="today-status-list">
+            <li v-for="e in equipeHoje" :key="e.id" class="today-status-item">
+              <span class="avatar" aria-hidden="true">{{ getInitials(e.nome) }}</span>
+              <div class="today-status-main">
+                <strong>{{ e.nome }}</strong>
+                <span>{{ e.cargo || 'Colaborador' }}<template v-if="e.ultimaBatida"> · última batida {{ formatTimeBR(e.ultimaBatida.criadoEm) }}</template></span>
+              </div>
+              <div class="today-status-side">
+                <span v-if="e.atrasado" class="badge saida">Atrasado</span>
+                <span class="status-pill" :class="statusClass[e.status]">{{ statusLabel[e.status] }}</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="panel" aria-label="Pendências do dia">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <div>
+                <h2 class="panel-title">Pendências do dia</h2>
+                <p class="panel-subtitle">Quem ainda não bateu ponto ou chegou atrasado.</p>
+              </div>
+              <span class="count-pill">{{ pendencias.length }}</span>
+            </div>
+          </div>
+
+          <div v-if="pendencias.length === 0" class="empty-state">
+            <div class="empty-icon"><IconCheckCircle :size="20" /></div>
+            <p class="empty-title">Tudo em dia</p>
+            <p class="empty-desc">Todos bateram ponto no horário.</p>
+          </div>
+
+          <ul v-else class="today-status-list">
+            <li v-for="e in pendencias" :key="e.id" class="today-status-item">
+              <span class="avatar" aria-hidden="true">{{ getInitials(e.nome) }}</span>
+              <div class="today-status-main">
+                <strong>{{ e.nome }}</strong>
+                <span>{{ e.cargo || 'Colaborador' }}</span>
+              </div>
+              <span class="badge" :class="e.status === 'ausente' ? 'saida' : 'neutral'">
+                {{ e.status === 'ausente' ? 'Sem registro' : 'Atrasado' }}
+              </span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Batidas de hoje -->
+      <section class="panel" aria-label="Batidas de hoje">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <div>
+              <h2 class="panel-title">Batidas de hoje</h2>
+              <p class="panel-subtitle">Todas as marcações registradas até agora.</p>
+            </div>
+            <span class="count-pill">{{ feedHoje.length }}</span>
           </div>
         </div>
 
-        <!-- KPI cards -->
-        <section class="dashboard-kpis">
-          <StatCard
-            title="Total de funcionários"
-            :value="kpis.totalEmployees"
-            subtitle="Base ativa da empresa"
-            icon="users"
-            accent="blue"
-            :trend="{ value: '4.2%', positive: true }"
-          />
-          <StatCard
-            title="Trabalhando agora"
-            :value="kpis.workingNow"
-            subtitle="Marcados como ativos"
-            icon="clock"
-            accent="green"
-            :trend="{ value: '2.1%', positive: true }"
-          />
-          <StatCard
-            title="Ausentes hoje"
-            :value="kpis.absentToday"
-            subtitle="Sem registro de entrada"
-            icon="alert"
-            accent="red"
-            :trend="{ value: '0.8%', positive: false }"
-          />
-          <StatCard
-            title="Atrasos hoje"
-            :value="kpis.lateToday"
-            subtitle="Entradas após o horário"
-            icon="calendar"
-            accent="amber"
-            :trend="{ value: '1.4%', positive: true }"
-          />
-        </section>
+        <div v-if="feedHoje.length === 0" class="empty-state">
+          <div class="empty-icon"><IconClock :size="20" /></div>
+          <p class="empty-title">Nenhuma batida hoje</p>
+          <p class="empty-desc">Os registros do dia aparecerão aqui em tempo real.</p>
+        </div>
 
-        <!-- Charts row -->
-        <section class="dashboard-charts">
-          <div class="chart-wide">
-            <BarChart
-              title="Horas trabalhadas"
-              subtitle="Total de horas registradas por dia na última semana"
-              :data="hoursWorked"
-              unit="horas"
-            />
-          </div>
-          <LineChart
-            title="Taxa de frequência"
-            subtitle="Percentual de assiduidade por semana"
-            :data="attendanceRate"
-            unit="%"
-          />
-        </section>
+        <div v-else class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Horário</th>
+                <th>Profissional</th>
+                <th>Tipo</th>
+                <th>Método</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="p in feedHoje" :key="p.id">
+                <td class="mono">{{ formatTimeBR(p.criadoEm) }}</td>
+                <td>
+                  <div class="emp-cell">
+                    <span class="avatar" aria-hidden="true">{{ getInitials(p.nome) }}</span>
+                    <span class="emp-name">{{ p.nome }}</span>
+                  </div>
+                </td>
+                <td>
+                  <span class="badge" :class="p.tipo">
+                    {{ p.tipo === 'entrada' ? 'Entrada' : 'Saída' }}
+                  </span>
+                </td>
+                <td>
+                  <span class="badge" :class="isFacialMethod(p.metodo) ? 'facial' : 'neutral'">
+                    {{ formatMethodLabel(p.metodo) }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
 
-        <!-- Secondary row: departments + employees preview -->
-        <section class="dashboard-lower">
-          <BarChart
-            title="Distribuição por departamento"
-            subtitle="Participação de cada área no total de funcionários"
-            :data="departmentShare"
-            unit="%"
-          />
-          <div class="team-card">
-            <div class="mb-4 flex items-center justify-between">
-              <div>
-                <h3 class="text-sm font-semibold text-slate-800">Equipe</h3>
-                <p class="mt-0.5 text-xs text-slate-400">Funcionários cadastrados no sistema</p>
-              </div>
-              <router-link to="/admin" class="text-xs font-medium text-blue-700 hover:underline">Ver todos</router-link>
+      <!-- Departamentos -->
+      <section class="panel" aria-label="Equipe por departamento">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <div>
+              <h2 class="panel-title">Equipe por departamento</h2>
+              <p class="panel-subtitle">Distribuição da base ativa de funcionários.</p>
             </div>
-            <ul class="divide-y divide-slate-100">
-              <li v-for="e in employees.slice(0, 5)" :key="e.id" class="flex items-center gap-3 py-2.5">
-                <span class="flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold text-white" :class="e.avatarColor">
-                  {{ e.name.split(' ').map((w) => w[0]).slice(0, 2).join('') }}
-                </span>
-                <div class="min-w-0 flex-1">
-                  <p class="truncate text-sm font-medium text-slate-800">{{ e.name }}</p>
-                  <p class="truncate text-xs text-slate-400">{{ e.role }} · {{ e.department }}</p>
-                </div>
-                <span
-                  class="rounded-full px-2.5 py-0.5 text-[11px] font-medium"
-                  :class="
-                    e.status === 'active'
-                      ? 'bg-emerald-50 text-emerald-700'
-                      : e.status === 'remote'
-                        ? 'bg-blue-50 text-blue-700'
-                        : 'bg-slate-100 text-slate-500'
-                  "
-                >
-                  {{ e.status === 'active' ? 'Ativo' : e.status === 'remote' ? 'Remoto' : e.status === 'vacation' ? 'Férias' : 'Afastado' }}
-                </span>
-              </li>
-            </ul>
+            <span class="count-pill">{{ employees.length }}</span>
           </div>
-        </section>
+        </div>
 
-        <!-- Recent records -->
-        <RecordsTable :records="filteredRecords" />
+        <div v-if="deptStats.length === 0" class="empty-state">
+          <p class="empty-title">Sem dados de departamento</p>
+        </div>
+
+        <div v-else class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Departamento</th>
+                <th class="num">Pessoas</th>
+                <th class="num">% da equipe</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="d in deptStats" :key="d.departamento">
+                <td>{{ d.departamento }}</td>
+                <td class="num">{{ d.total }}</td>
+                <td class="num">{{ employees.length ? Math.round((d.total / employees.length) * 100) : 0 }}%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </template>
   </div>
 </template>
+
+<style scoped>
+.today-status-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 18px 14px;
+  display: flex;
+  flex-direction: column;
+}
+.today-status-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--border);
+}
+.today-status-item:last-child {
+  border-bottom: none;
+}
+.today-status-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.today-status-main strong {
+  font-size: 14px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.today-status-main span {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.today-status-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+</style>

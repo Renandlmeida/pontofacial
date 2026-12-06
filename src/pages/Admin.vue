@@ -70,7 +70,7 @@ const handleSeedDemo = async () => {
   loading.value = true
   error.value = null
   try {
-    await seedDemoData()
+    await seedDemoData({ force: true })
     const { emps, punchList } = await fetchDashboard()
     employees.value = emps
     punches.value = punchList

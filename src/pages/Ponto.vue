@@ -2,15 +2,13 @@
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import Camera from '../components/Camera.vue'
 import { loadModels, analyzeFace, getFaceDescriptor } from '../face'
-import { LivenessSession, computeMetrics, CHALLENGE_LABELS } from '../liveness'
 import { punch } from '../api'
 import { authUser } from '../auth'
+import { formatTimeBR, isFacialMethod } from '../utils/format'
 import {
   IconLogin,
   IconLogout,
-  IconCheckCircle,
   IconAlertCircle,
-  IconEye,
   IconShieldCheck,
   IconScanFace,
   IconUserPlus,
@@ -28,18 +26,12 @@ const codigo = ref('')
 const loading = ref(false)
 const activeTipo = ref(null)
 const result = ref(null)
-const challenge = ref(null) // { kind, label } | { failed: true }
 const codigoTipo = ref('entrada') // 'entrada' ou 'saida' para seleção manual
 
 const cameraRef = ref(null)
 let descriptorVal = null
 let landmarksVal = null
-const session = new LivenessSession()
-let pendingTipo = null
-let livenessOk = false
-let autoRetried = false
 
-const livenessActive = computed(() => Boolean(challenge.value && !challenge.value.failed))
 const DEBUG =
   typeof window !== 'undefined' &&
   (new URLSearchParams(window.location.search).has('debug') ||
@@ -90,7 +82,7 @@ onMounted(() => {
     })
 })
 
-const doPunch = async (tipo, viaFace, liveness) => {
+const doPunch = async (tipo, viaFace) => {
   loading.value = true
   activeTipo.value = tipo
   result.value = null
@@ -99,19 +91,11 @@ const doPunch = async (tipo, viaFace, liveness) => {
       tipo,
       codigo: codigo.value.trim() || undefined,
       faceDescriptor: viaFace ? descriptorVal : undefined,
-      liveness: viaFace ? liveness : undefined,
     })
-    const hora = new Intl.DateTimeFormat('pt-BR', {
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-    }).format(new Date(res.registro.criadoEm))
-    const metodo =
-      res.registro.metodo === 'facial+liveness'
-        ? 'Biometria facial + vivacidade'
-        : res.registro.metodo === 'facial'
-          ? 'Biometria facial'
-          : 'Código funcional'
+    const hora = formatTimeBR(res.registro.criadoEm)
+    const metodo = isFacialMethod(res.registro.metodo)
+      ? 'Biometria facial'
+      : 'Código funcional'
     const tipoLabel = tipo === 'entrada' ? 'Entrada' : 'Saída'
     result.value = {
       ok: true,
@@ -119,14 +103,12 @@ const doPunch = async (tipo, viaFace, liveness) => {
       msg: `${res.funcionario.nome} • Método: ${metodo}`,
     }
     codigo.value = ''
-    livenessOk = false
   } catch (err) {
     result.value = {
       ok: false,
       title: 'Não foi possível registrar o ponto',
       msg: err.message,
     }
-    livenessOk = false
   } finally {
     loading.value = false
     activeTipo.value = null
@@ -135,119 +117,43 @@ const doPunch = async (tipo, viaFace, liveness) => {
 
 const onFrame = async (video, canvas) => {
   if (!modelsOk.value) return
-  // durante o desafio de vivacidade, pula o descritor facial (bem mais leve)
-  const watching = session.phase === 'watching'
   const { detected, descriptor, landmarks } = await analyzeFace(video, canvas, {
-    withDescriptor: !watching,
+    withDescriptor: true,
   })
   faceDetected.value = detected
   if (descriptor) descriptorVal = descriptor
   landmarksVal = landmarks
-
-  if (session.phase === 'watching') {
-    const status = session.update(computeMetrics(landmarks))
-    if (DEBUG) {
-      const s = session
-      // sparkline ao vivo do EAR suavizado
-      const cvs = debugCanvasRef.value
-      const hist = s.earHistory
-      if (cvs && hist && hist.length > 1) {
-        const ctx = cvs.getContext('2d')
-        const w = cvs.width
-        const h = cvs.height
-        ctx.clearRect(0, 0, w, h)
-        const min = Math.min(...hist)
-        const max = Math.max(...hist, s.earBase || 0)
-        const range = max - min || 0.01
-        const yOf = (v) => h - 4 - ((v - min) / range) * (h - 8)
-        // linhas de referência: baseline e threshold de "olho fechado"
-        if (s.earBase) {
-          ctx.strokeStyle = 'rgba(255,255,255,0.15)'
-          ctx.setLineDash([3, 3])
-          ctx.beginPath()
-          ctx.moveTo(0, yOf(s.earBase))
-          ctx.lineTo(w, yOf(s.earBase))
-          ctx.moveTo(0, yOf(s.earBase * 0.78))
-          ctx.lineTo(w, yOf(s.earBase * 0.78))
-          ctx.stroke()
-          ctx.setLineDash([])
-        }
-        ctx.strokeStyle = '#4f8cff'
-        ctx.lineWidth = 1.5
-        ctx.beginPath()
-        hist.forEach((v, i) => {
-          const x = (i / (hist.length - 1)) * w
-          const y = yOf(v)
-          if (i === 0) ctx.moveTo(x, y)
-          else ctx.lineTo(x, y)
-        })
-        ctx.stroke()
-      }
-      // resumo estável (mín/máx da janela)
-      const hst = s.earHistory
-      if (hst && hst.length) {
-        debugInfo.value =
-          `kind=${s.kind} | min=${Math.min(...hst).toFixed(3)} max=${Math.max(...hst).toFixed(3)} base=${(s.earBase || 0).toFixed(3)} closed=${s.wasClosed} | turn=${s.lastMetrics?.turnRatio?.toFixed(2)} mouth=${s.lastMetrics?.mouthRatio?.toFixed(3)}`
-      }
-    }
-    if (status === 'success') {
-      livenessOk = true
-      autoRetried = false
-      challenge.value = null
-      // captura o descritor uma única vez agora que o desafio passou
-      const video = cameraRef.value?.getVideo()
-      if (video) {
-        descriptorVal = (await getFaceDescriptor(video)) || descriptorVal
-      }
-      doPunch(pendingTipo, true, true)
-    } else if (status === 'fail') {
-      if (!autoRetried) {
-        autoRetried = true
-        const kind = session.start()
-        challenge.value = { kind, label: CHALLENGE_LABELS[kind] }
-      } else {
-        challenge.value = { failed: true }
-        livenessOk = false
-      }
-    }
-  }
 }
 
 const handlePunch = (tipo) => {
   result.value = null
   const viaCode = Boolean(codigo.value.trim())
 
-  if (!viaCode && descriptorVal) {
-    if (!livenessOk && session.phase !== 'watching') {
-      autoRetried = false
-      const kind = session.start()
-      pendingTipo = tipo
-      challenge.value = { kind, label: CHALLENGE_LABELS[kind] }
-      return
-    }
-    doPunch(tipo, true, livenessOk)
+  // Se tem código, bate direto
+  if (viaCode) {
+    doPunch(tipo, false)
     return
   }
 
-  if (!viaCode) {
-    result.value = {
-      ok: false,
-      title: 'Identificação necessária',
-      msg: 'Posicione seu rosto em frente à câmera ou informe seu código funcional.',
-    }
+  // Se tem biometria, bate direto
+  if (descriptorVal) {
+    doPunch(tipo, true)
     return
   }
-  doPunch(tipo, false, false)
+
+  result.value = {
+    ok: false,
+    title: 'Identificação necessária',
+    msg: 'Posicione seu rosto em frente à câmera ou informe seu código funcional.',
+  }
 }
 
 const frameState = computed(() =>
-  livenessActive.value
-    ? 'challenge'
-    : faceDetected.value
-      ? 'detected'
-      : camStatus.value === 'error'
-        ? 'error'
-        : 'idle'
+  faceDetected.value
+    ? 'detected'
+    : camStatus.value === 'error'
+      ? 'error'
+      : 'idle'
 )
 </script>
 
@@ -262,21 +168,19 @@ const frameState = computed(() =>
             :on-frame="onFrame"
             :on-status-change="(s) => (camStatus = s)"
             overlay
-            :interval="livenessActive ? 70 : 200"
+            :interval="200"
             :frame-state="frameState"
             class="kiosk-camera"
             :label="
-              livenessActive
-                ? 'Execute o movimento solicitado para confirmar vivacidade'
-                : faceDetected
-                  ? 'Rosto enquadrado — selecione Entrada ou Saída'
-                  : 'Mantenha o rosto centralizado'
+              faceDetected
+                ? 'Rosto enquadrado — selecione Entrada ou Saída'
+                : 'Mantenha o rosto centralizado'
             "
           >
             <template #hud-right>
-              <span class="hud-badge" :class="livenessActive ? 'warn' : faceDetected ? 'ok' : ''">
+              <span class="hud-badge" :class="faceDetected ? 'ok' : ''">
                 <IconScanFace :size="14" />
-                {{ !modelsOk ? (modelsError ? 'Erro na IA' : 'Carregando IA…') : livenessActive ? 'Prova de vida' : faceDetected ? 'Rosto identificado' : 'Aguardando rosto' }}
+                {{ !modelsOk ? (modelsError ? 'Erro na IA' : 'Carregando IA…') : faceDetected ? 'Rosto identificado' : 'Aguardando rosto' }}
               </span>
             </template>
           </Camera>
@@ -316,23 +220,11 @@ const frameState = computed(() =>
             <router-link to="/admin" class="btn btn-secondary btn-sm"><IconDashboard :size="14" /> Painel admin</router-link>
           </div>
           <div class="kiosk-message-stack">
-            <div v-if="challenge && !challenge.failed" class="liveness-card" role="status" aria-live="assertive">
-              <div class="liveness-left">
-                <div class="liveness-icon"><IconEye :size="20" /></div>
-                <div>
-                  <p class="liveness-title">{{ challenge.label }}</p>
-                  <p class="liveness-sub">Verificação antifraude em andamento…</p>
-                  <template v-if="DEBUG">
-                    <canvas ref="debugCanvasRef" class="debug-spark" width="280" height="44"></canvas>
-                    <p v-if="debugInfo" class="debug-metrics">{{ debugInfo }}</p>
-                  </template>
-                </div>
+            <div v-if="loading" class="alert info" role="status" aria-live="assertive">
+              <div class="alert-body">
+                <span class="alert-icon"><IconScanFace :size="18" /></span>
+                <span>Processando… Registrando ponto</span>
               </div>
-              <span class="spinner-sm" aria-hidden="true"></span>
-            </div>
-            <div v-if="challenge && challenge.failed" class="alert error" role="alert">
-              <div class="alert-body"><span class="alert-icon"><IconAlertCircle :size="18" /></span><div><strong>Verificação de vivacidade não concluída.</strong> Ajuste a iluminação e tente novamente.</div></div>
-              <button type="button" class="btn btn-secondary btn-sm" @click="challenge = null">Fechar</button>
             </div>
           </div>
         </header>
@@ -347,11 +239,11 @@ const frameState = computed(() =>
         </section>
 
         <div class="kiosk-quick-actions" aria-label="Ações de registro de ponto">
-          <button type="button" class="kiosk-btn entrada" :disabled="loading || livenessActive" @click="handlePunch('entrada')">
+          <button type="button" class="kiosk-btn entrada" :disabled="loading" @click="handlePunch('entrada')">
             <span class="kiosk-btn-icon"><span v-if="loading && activeTipo === 'entrada'" class="spinner-sm" aria-hidden="true"></span><IconLogin v-else :size="19" /></span>
             <span class="kiosk-action-copy"><span class="kiosk-btn-title">{{ loading && activeTipo === 'entrada' ? 'Registrando entrada…' : 'Registrar entrada' }}</span><span class="kiosk-btn-sub">Início do expediente ou retorno</span></span>
           </button>
-          <button type="button" class="kiosk-btn saida" :disabled="loading || livenessActive" @click="handlePunch('saida')">
+          <button type="button" class="kiosk-btn saida" :disabled="loading" @click="handlePunch('saida')">
             <span class="kiosk-btn-icon"><span v-if="loading && activeTipo === 'saida'" class="spinner-sm" aria-hidden="true"></span><IconLogout v-else :size="19" /></span>
             <span class="kiosk-action-copy"><span class="kiosk-btn-title">{{ loading && activeTipo === 'saida' ? 'Registrando saída…' : 'Registrar saída' }}</span><span class="kiosk-btn-sub">Intervalo ou fim do turno</span></span>
           </button>
@@ -366,7 +258,7 @@ const frameState = computed(() =>
                 <option value="entrada">Entrada</option>
                 <option value="saida">Saída</option>
               </select>
-              <button type="submit" class="btn btn-dark" :disabled="loading || livenessActive || !codigo.trim()">{{ loading ? 'Validando…' : 'Confirmar' }}</button>
+              <button type="submit" class="btn btn-dark" :disabled="loading || !codigo.trim()">{{ loading ? 'Validando…' : 'Confirmar' }}</button>
             </div>
           </form>
         </div>
