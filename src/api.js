@@ -125,7 +125,7 @@ export async function deleteEmployee(id) {
   return req(`/employees/${id}`, { method: 'DELETE' })
 }
 
-export async function punch({ tipo, codigo, faceDescriptor, liveness }) {
+export async function punch({ tipo, codigo, faceDescriptor, liveness, localizacao }) {
   if (USE_MOCK) {
     const state = loadMock()
     let emp = null
@@ -146,12 +146,13 @@ export async function punch({ tipo, codigo, faceDescriptor, liveness }) {
       tipo,
       metodo,
       criadoEm: new Date().toISOString(),
+      localizacao: localizacao || null,
     }
     state.punches.push(reg)
     saveMock(state)
     return { funcionario: emp, registro: reg }
   }
-  return req('/punches', { method: 'POST', body: JSON.stringify({ tipo, codigo, faceDescriptor, liveness }) })
+  return req('/punches', { method: 'POST', body: JSON.stringify({ tipo, codigo, faceDescriptor, liveness, localizacao }) })
 }
 
 export async function listPunches(data = today()) {
@@ -255,6 +256,7 @@ function normalizeFuncionario(f) {
     departamento: f.departamento || '',
     dataAdmissao: f.dataAdmissao || null,
     jornada: f.jornada || '',
+    entradaAte: f.entradaAte || null,
     tipoAcesso: f.tipoAcesso || 'ambos',
     ativo: f.ativo !== false,
     criadoEm: f.criadoEm || new Date().toISOString(),
@@ -280,7 +282,7 @@ function validateFuncionarioPayload(data, { partial = false } = {}) {
   const out = {}
   const fields = [
     'nome', 'cpf', 'email', 'telefone', 'cargo', 'departamento',
-    'dataAdmissao', 'jornada', 'tipoAcesso', 'codigo',
+    'dataAdmissao', 'jornada', 'entradaAte', 'tipoAcesso', 'codigo',
   ]
   for (const k of fields) {
     if (data[k] !== undefined) out[k] = typeof data[k] === 'string' ? data[k].trim() : data[k]

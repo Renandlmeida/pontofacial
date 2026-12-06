@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue'
 import { listPunchesRange, listEmployees, seedDemoData, USE_MOCK } from '../api'
+import { jornadaMeta } from '../utils/cpf'
 import {
   getInitials,
   formatTimeBR,
@@ -59,6 +60,7 @@ function computeStats(punches, employees) {
 
   return employees.map((e) => {
     const s = stats[e.id] || { registros: 0, dias: new Set(), horas: 0 }
+    const previstas = s.dias.size * jornadaMeta(e.jornada).horasDia
     return {
       id: e.id,
       nome: e.nome,
@@ -66,11 +68,16 @@ function computeStats(punches, employees) {
       registros: s.registros,
       dias: s.dias.size,
       horas: s.horas,
+      previstas,
+      saldo: s.horas - previstas,
+      jornada: jornadaMeta(e.jornada).label,
     }
   })
 }
 
 const fmtHoras = (h) => (h > 0 ? `${h.toFixed(1)}h` : '—')
+const fmtSaldo = (h) => (h === 0 ? '—' : `${h > 0 ? '+' : ''}${h.toFixed(1)}h`)
+const saldoClass = (h) => (h > 0 ? 'facial' : h < 0 ? 'saida' : 'neutral')
 
 const today = todayStr()
 const weekStart = daysAgoStr(6)
@@ -389,6 +396,8 @@ const exportCsv = () => {
               <th class="num">Dias</th>
               <th class="num">Registros</th>
               <th class="num">Horas Estimadas</th>
+              <th class="num">Previstas</th>
+              <th class="num">Saldo</th>
             </tr>
           </thead>
           <tbody>
@@ -399,10 +408,17 @@ const exportCsv = () => {
                   <span class="emp-name">{{ s.nome }}</span>
                 </div>
               </td>
-              <td>{{ s.cargo }}</td>
+              <td>
+                {{ s.cargo }}
+                <div style="font-size: 11px; color: var(--muted)">{{ s.jornada }}</div>
+              </td>
               <td class="num">{{ s.dias }}</td>
               <td class="num">{{ s.registros }}</td>
               <td class="num hours-strong">{{ fmtHoras(s.horas) }}</td>
+              <td class="num">{{ fmtHoras(s.previstas) }}</td>
+              <td class="num">
+                <span class="badge" :class="saldoClass(s.saldo)">{{ fmtSaldo(s.saldo) }}</span>
+              </td>
             </tr>
           </tbody>
         </table>
@@ -440,6 +456,7 @@ const exportCsv = () => {
               <th>Profissional</th>
               <th>Tipo</th>
               <th>Método</th>
+              <th>Localização</th>
             </tr>
           </thead>
           <tbody>
@@ -461,6 +478,14 @@ const exportCsv = () => {
                 <span class="badge" :class="isFacialMethod(p.metodo) ? 'facial' : 'neutral'">
                   {{ formatMethodLabel(p.metodo) }}
                 </span>
+              </td>
+              <td>
+                <span
+                  v-if="p.localizacao"
+                  class="badge facial"
+                  :title="`Precisão: ±${p.localizacao.precisao}m`"
+                >GPS</span>
+                <span v-else style="color: var(--muted)">—</span>
               </td>
             </tr>
           </tbody>

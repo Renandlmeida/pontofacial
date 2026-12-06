@@ -31,6 +31,7 @@ const emptyForm = () => ({
   departamento: '',
   dataAdmissao: '',
   jornada: 'clt_44',
+  entradaAte: '',
   tipoAcesso: 'ambos',
   ativo: true,
 })
@@ -69,6 +70,7 @@ watch(
         departamento: props.funcionario.departamento || '',
         dataAdmissao: props.funcionario.dataAdmissao || '',
         jornada: props.funcionario.jornada || 'clt_44',
+        entradaAte: props.funcionario.entradaAte || '',
         tipoAcesso: props.funcionario.tipoAcesso || 'ambos',
         ativo: props.funcionario.ativo !== false,
       })
@@ -126,6 +128,7 @@ const viewFields = computed(() => [
   { label: 'Departamento', value: form.departamento || '—' },
   { label: 'Data de admissão', value: form.dataAdmissao || '—' },
   { label: 'Jornada', value: jornadaLabel.value },
+  { label: 'Entrada até', value: form.entradaAte || 'Padrão da jornada' },
   { label: 'Tipo de acesso', value: acessoLabel.value },
   { label: 'Status', value: form.ativo ? 'Ativo' : 'Inativo' },
 ])
@@ -206,6 +209,12 @@ const viewFields = computed(() => [
           <select id="f-jornada" v-model="form.jornada" class="input">
             <option v-for="j in JORNADAS" :key="j.value" :value="j.value">{{ j.label }}</option>
           </select>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="f-entrada">Horário limite de entrada</label>
+          <input id="f-entrada" v-model="form.entradaAte" type="time" class="input" />
+          <span class="input-hint">Vazio usa o padrão da jornada. Entradas após esse horário contam como atraso.</span>
         </div>
 
         <div class="field">

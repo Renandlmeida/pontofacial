@@ -49,13 +49,30 @@ export function gerarSenhaTemporaria(tamanho = 8) {
   return crypto.randomUUID().replaceAll('-', '').slice(0, tamanho).toUpperCase()
 }
 
+// horasDia: carga diária esperada | entradaAte: limite de entrada em minutos (atraso)
 export const JORNADAS = [
-  { value: 'clt_44', label: 'CLT — 44h semanais' },
-  { value: 'meio_periodo', label: 'Meio período — 20h/semana' },
-  { value: 'escala_12x36', label: 'Escala 12x36' },
-  { value: 'pj', label: 'PJ / Contrato' },
-  { value: 'estagio', label: 'Estágio' },
+  { value: 'clt_44', label: 'CLT — 44h semanais', horasDia: 8, entradaAte: 8 * 60 + 30 },
+  { value: 'meio_periodo', label: 'Meio período — 20h/semana', horasDia: 4, entradaAte: 8 * 60 + 30 },
+  { value: 'escala_12x36', label: 'Escala 12x36', horasDia: 12, entradaAte: 7 * 60 + 30 },
+  { value: 'pj', label: 'PJ / Contrato', horasDia: 8, entradaAte: 8 * 60 + 30 },
+  { value: 'estagio', label: 'Estágio', horasDia: 6, entradaAte: 8 * 60 + 30 },
 ]
+
+export const JORNADA_PADRAO = JORNADAS[0]
+
+export function jornadaMeta(jornada) {
+  return JORNADAS.find((j) => j.value === jornada) || JORNADA_PADRAO
+}
+
+// Minutos desde meia-noite do limite de entrada do funcionário.
+// Prioriza o horário customizado (entradaAte "HH:MM"); senão usa o padrão da jornada.
+export function limiteEntradaMin(f) {
+  if (f?.entradaAte && /^\d{2}:\d{2}$/.test(f.entradaAte)) {
+    const [h, m] = f.entradaAte.split(':').map(Number)
+    return h * 60 + m
+  }
+  return jornadaMeta(f?.jornada).entradaAte
+}
 
 export const TIPOS_ACESSO = [
   { value: 'facial', label: 'Biometria facial' },

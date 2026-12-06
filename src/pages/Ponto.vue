@@ -82,15 +82,33 @@ onMounted(() => {
     })
 })
 
+// Captura a localização do terminal (best-effort: se negada/indisponível, registra sem GPS)
+const getLocalizacao = () =>
+  new Promise((resolve) => {
+    if (!navigator.geolocation) return resolve(null)
+    navigator.geolocation.getCurrentPosition(
+      (pos) =>
+        resolve({
+          lat: Number(pos.coords.latitude.toFixed(6)),
+          lng: Number(pos.coords.longitude.toFixed(6)),
+          precisao: Math.round(pos.coords.accuracy),
+        }),
+      () => resolve(null),
+      { enableHighAccuracy: false, timeout: 4000, maximumAge: 60000 }
+    )
+  })
+
 const doPunch = async (tipo, viaFace) => {
   loading.value = true
   activeTipo.value = tipo
   result.value = null
   try {
+    const localizacao = await getLocalizacao()
     const res = await punch({
       tipo,
       codigo: codigo.value.trim() || undefined,
       faceDescriptor: viaFace ? descriptorVal : undefined,
+      localizacao,
     })
     const hora = formatTimeBR(res.registro.criadoEm)
     const metodo = isFacialMethod(res.registro.metodo)

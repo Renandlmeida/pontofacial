@@ -7,6 +7,7 @@ import {
   formatMethodLabel,
   isFacialMethod,
 } from '../utils/format'
+import { limiteEntradaMin } from '../utils/cpf'
 import {
   IconUsers,
   IconClock,
@@ -19,9 +20,6 @@ import {
 
 const isoDay = (d) => d.toISOString().slice(0, 10)
 const today = isoDay(new Date())
-
-// Jornada padrão: entrada até 8h30 sem ser considerado atraso
-const LIMITE_ENTRADA = 8 * 60 + 30
 
 const employees = ref([])
 const punches = ref([])
@@ -80,7 +78,8 @@ const equipeHoje = computed(() =>
     const last = list[list.length - 1] || null
     const entradaMin = firstEntradaAt(list)
     const status = !last ? 'ausente' : last.tipo === 'entrada' ? 'dentro' : 'fora'
-    const atrasado = entradaMin !== null && entradaMin > LIMITE_ENTRADA
+    const limite = limiteEntradaMin(e)
+    const atrasado = entradaMin !== null && entradaMin > limite
     return {
       ...e,
       status,
@@ -180,7 +179,7 @@ const statusClass = { dentro: 'ok', fora: 'info', ausente: 'warn' }
         <div>
           <p class="kpi-label">Atrasos hoje</p>
           <p class="kpi-value">{{ kpis.atrasos }}</p>
-          <p class="kpi-sub">Entrada após 8h30</p>
+          <p class="kpi-sub">Entrada após o limite da jornada</p>
         </div>
         <div class="kpi-icon" :class="kpis.atrasos ? 'slate' : 'green'"><IconChart :size="20" /></div>
       </div>

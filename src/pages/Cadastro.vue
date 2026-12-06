@@ -22,6 +22,7 @@ const form = reactive({
   departamento: '',
   dataAdmissao: '',
   jornada: 'clt_44',
+  entradaAte: '',
   tipoAcesso: 'ambos',
   codigo: '',
 })
@@ -90,6 +91,7 @@ const handleSubmit = async () => {
       cargo: form.cargo.trim(),
       departamento: form.departamento,
       jornada: form.jornada,
+      entradaAte: form.entradaAte || undefined,
       tipoAcesso: form.tipoAcesso,
       codigo: form.codigo.trim() || undefined,
       faceDescriptor: faceDescriptor.value,
@@ -103,6 +105,7 @@ const handleSubmit = async () => {
     Object.keys(form).forEach(key => {
       if (key === 'jornada') form[key] = 'clt_44'
       else if (key === 'tipoAcesso') form[key] = 'ambos'
+      else if (key === 'entradaAte') form[key] = ''
       else form[key] = ''
     })
     faceDescriptor.value = null
@@ -302,6 +305,18 @@ const handleSubmit = async () => {
               <select v-model="form.jornada" class="input">
                 <option v-for="j in JORNADAS" :key="j.value" :value="j.value">{{ j.label }}</option>
               </select>
+            </div>
+
+            <div class="field">
+              <label for="emp-entrada" class="field-label">Horário limite de entrada</label>
+              <input
+                id="emp-entrada"
+                v-model="form.entradaAte"
+                name="entradaAte"
+                type="time"
+                class="input"
+              />
+              <span class="input-hint">Opcional — vazio usa o padrão da jornada.</span>
             </div>
 
             <div class="field">
