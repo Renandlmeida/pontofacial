@@ -336,8 +336,8 @@ h1, h2, h3, .page-title, .kpi-value, .kiosk-time {
 .auth-brand .brand-mark svg circle { stroke: var(--accent); }
 .auth-brand .brand-mark svg path:last-child { stroke: var(--green); }
 .auth-title { color: var(--text); font-family: var(--font-serif); font-size: 20px; font-weight: 600; }
-.auth-sub { color: var(--muted); font-family: var(--font-mono); font-size: 9px; letter-spacing .15em; }
-.auth-intro h1 { margin: 0; color: var(--text); font-family: var(--font-serif); font-size: clamp(36px, 8vw, 48px); font-weight: 500; line-height: 1.04; letter-spacing -.04em; }
+.auth-sub { color: var(--muted); font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.15em; }
+.auth-intro h1 { margin: 0; color: var(--text); font-family: var(--font-serif); font-size: clamp(36px, 8vw, 48px); font-weight: 500; line-height: 1.04; letter-spacing: -0.04em; }
 .auth-intro p { margin: 9px 0 0; color: var(--muted); font-size: 15px; }
 .auth-tabs { border-color: var(--border); border-radius: var(--radius-sm); background: var(--surface-subtle); }
 .auth-tab { border-radius: 5px; color: var(--muted); }
@@ -394,7 +394,7 @@ h1, h2, h3, .page-title, .kpi-value, .kiosk-time {
 .employee-role { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
 .employee-card-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 18px; margin-top: 19px; padding-top: 16px; border-top: 1px dashed var(--border); }
 .employee-card-details div { display: grid; gap: 4px; }
-.employee-card-details span { color: var(--muted); font-family: var(--font-mono); font-size: 9px; letter-spacing .13em; text-transform: uppercase; }
+.employee-card-details span { color: var(--muted); font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.13em; text-transform: uppercase; }
 .employee-card-details strong { overflow: hidden; color: var(--text); font-size: 12px; font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }
 .employee-card-email { margin-top: 13px; color: var(--muted); font-size: 12px; }
 .employee-card-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 17px; padding-top: 14px; border-top: 1px solid var(--border); }
