@@ -1,15 +1,12 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createApp } from 'vue'
 import './index.css'
-import App from './App.jsx'
+import './tailwind.css'
+import App from './App.vue'
+import router from './router'
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+createApp(App).use(router).mount('#root')
 
-// Remove o splash de loading: assim que o React montar, com fallback de segurança
+// Remove o splash de loading: assim que o Vue montar, com fallback de segurança
 function removeSplash() {
   const splash = document.getElementById('splash')
   if (splash) {

@@ -3,6 +3,8 @@
 // Enquanto o backend não existir, deixe VITE_API_URL vazio para usar o modo mock
 // (dados salvos no localStorage do navegador).
 
+import { apenasDigitos, cpfValido, gerarSenhaTemporaria } from './utils/cpf'
+
 const BASE = import.meta.env.VITE_API_URL || ''
 export const USE_MOCK = !BASE || import.meta.env.VITE_MOCK === 'true'
 
@@ -12,9 +14,14 @@ const LS_KEY = 'sistema_ponto_mock'
 
 function loadMock() {
   try {
-    return JSON.parse(localStorage.getItem(LS_KEY)) || { employees: [], punches: [] }
+    const state = JSON.parse(localStorage.getItem(LS_KEY)) || {}
+    return {
+      employees: state.employees || [],
+      punches: state.punches || [],
+      funcionarios: state.funcionarios || [],
+    }
   } catch {
-    return { employees: [], punches: [] }
+    return { employees: [], punches: [], funcionarios: [] }
   }
 }
 
@@ -173,5 +180,180 @@ export async function seedDemoData() {
     { id: 'p-15', funcionarioId: 'demo-4', nome: 'Rafael Mendes Rocha', tipo: 'saida', metodo: 'codigo', criadoEm: dayAt(1, 17, 50) },
   ]
 
-  saveMock({ employees: demoEmployees, punches: demoPunches })
+  saveMock({ employees: demoEmployees, punches: demoPunches, funcionarios: [] })
+}
+
+// ---------- funcionários (RH) ----------
+// Modelo pensado para o backend Django Ninja + PostgreSQL:
+// GET    /funcionarios?busca=&departamento=&status=
+// POST   /funcionarios                      -> { funcionario, credencial }
+// PATCH  /funcionarios/:id                  -> atualiza dados
+// DELETE /funcionarios/:id
+// POST   /funcionarios/:id/redefinir-senha  -> { credencial }
+
+function normalizeFuncionario(f) {
+  return {
+    id: f.id,
+    nome: f.nome,
+    cpf: apenasDigitos(f.cpf),
+    email: f.email || '',
+    telefone: f.telefone || '',
+    cargo: f.cargo || '',
+    departamento: f.departamento || '',
+    dataAdmissao: f.dataAdmissao || null,
+    jornada: f.jornada || '',
+    tipoAcesso: f.tipoAcesso || 'ambos',
+    ativo: f.ativo !== false,
+    criadoEm: f.criadoEm || new Date().toISOString(),
+  }
+}
+
+function findFuncionario(state, id) {
+  return state.funcionarios.find((f) => f.id === id)
+}
+
+function assertCpfUnico(state, cpf, excludeId = null) {
+  const digits = apenasDigitos(cpf)
+  const dup = state.funcionarios.find((f) => f.cpf === digits && f.id !== excludeId)
+  if (dup) throw new Error('Já existe um funcionário cadastrado com este CPF.')
+}
+
+function validateFuncionarioPayload(data, { partial = false } = {}) {
+  const out = {}
+  const fields = [
+    'nome', 'cpf', 'email', 'telefone', 'cargo', 'departamento',
+    'dataAdmissao', 'jornada', 'tipoAcesso',
+  ]
+  for (const k of fields) {
+    if (data[k] !== undefined) out[k] = typeof data[k] === 'string' ? data[k].trim() : data[k]
+  }
+  if (data.ativo !== undefined) out.ativo = Boolean(data.ativo)
+
+  if (!partial || out.nome !== undefined) {
+    if (!out.nome) throw new Error('Nome completo é obrigatório.')
+  }
+  if (!partial || out.cpf !== undefined) {
+    if (!cpfValido(out.cpf)) throw new Error('CPF inválido. Verifique os dígitos informados.')
+    out.cpf = apenasDigitos(out.cpf)
+  }
+  if (out.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(out.email)) {
+    throw new Error('E-mail inválido.')
+  }
+  return out
+}
+
+export async function listFuncionarios({ busca = '', departamento = '', status = '' } = {}) {
+  if (USE_MOCK) {
+    const q = busca.trim().toLowerCase()
+    return loadMock().funcionarios
+      .map(normalizeFuncionario)
+      .filter((f) => {
+        if (departamento && f.departamento !== departamento) return false
+        if (status === 'ativo' && !f.ativo) return false
+        if (status === 'inativo' && f.ativo) return false
+        if (!q) return true
+        return [f.nome, f.cpf, f.email, f.telefone, f.cargo]
+          .some((v) => String(v || '').toLowerCase().includes(q))
+      })
+      .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
+  }
+  const params = new URLSearchParams()
+  if (busca) params.set('busca', busca)
+  if (departamento) params.set('departamento', departamento)
+  if (status) params.set('status', status)
+  const qs = params.toString()
+  return req(`/funcionarios${qs ? `?${qs}` : ''}`)
+}
+
+export async function createFuncionario(data) {
+  const payload = validateFuncionarioPayload(data)
+  if (USE_MOCK) {
+    const state = loadMock()
+    assertCpfUnico(state, payload.cpf)
+    const senhaTemporaria = gerarSenhaTemporaria()
+    const func = normalizeFuncionario({
+      ...payload,
+      id: uid(),
+      senhaHash: `mock:${senhaTemporaria}`, // apenas para demo local; backend usará hash real
+    })
+    state.funcionarios.push(func)
+    saveMock(state)
+    return {
+      funcionario: func,
+      credencial: { cpf: func.cpf, senhaTemporaria },
+    }
+  }
+  return req('/funcionarios', { method: 'POST', body: JSON.stringify(data) })
+}
+
+export async function updateFuncionario(id, data) {
+  const payload = validateFuncionarioPayload(data, { partial: true })
+  if (USE_MOCK) {
+    const state = loadMock()
+    const func = findFuncionario(state, id)
+    if (!func) throw new Error('Funcionário não encontrado.')
+    if (payload.cpf !== undefined) assertCpfUnico(state, payload.cpf, id)
+    Object.assign(func, payload)
+    saveMock(state)
+    return normalizeFuncionario(func)
+  }
+  return req(`/funcionarios/${id}`, { method: 'PATCH', body: JSON.stringify(payload) })
+}
+
+export async function deleteFuncionario(id) {
+  if (USE_MOCK) {
+    const state = loadMock()
+    const idx = state.funcionarios.findIndex((f) => f.id === id)
+    if (idx === -1) throw new Error('Funcionário não encontrado.')
+    state.funcionarios.splice(idx, 1)
+    saveMock(state)
+    return
+  }
+  return req(`/funcionarios/${id}`, { method: 'DELETE' })
+}
+
+export async function setFuncionarioAtivo(id, ativo) {
+  return updateFuncionario(id, { ativo })
+}
+
+export async function resetFuncionarioSenha(id) {
+  if (USE_MOCK) {
+    const state = loadMock()
+    const func = findFuncionario(state, id)
+    if (!func) throw new Error('Funcionário não encontrado.')
+    const senhaTemporaria = gerarSenhaTemporaria()
+    func.senhaHash = `mock:${senhaTemporaria}`
+    saveMock(state)
+    return { credencial: { cpf: func.cpf, senhaTemporaria } }
+  }
+  return req(`/funcionarios/${id}/redefinir-senha`, { method: 'POST' })
+}
+
+// ---------- autenticação de funcionário ----------
+// POST /auth/funcionario { cpf, senha } -> perfil do funcionário
+// No mock, a senha temporária é comparada com o hash simulado salvo no cadastro.
+
+export async function autenticarFuncionario(cpf, senha) {
+  const digits = apenasDigitos(cpf)
+  if (USE_MOCK) {
+    const func = loadMock().funcionarios.find((f) => f.cpf === digits)
+    if (!func) {
+      throw new Error('CPF não cadastrado na plataforma. Procure o administrador.')
+    }
+    if (func.ativo === false) {
+      throw new Error('Acesso desativado. Procure o administrador.')
+    }
+    if (!func.senhaHash || !func.senhaHash.startsWith('mock:')) {
+      throw new Error('Credenciais não configuradas. Peça a redefinição de senha ao administrador.')
+    }
+    if (func.senhaHash !== `mock:${senha}`) {
+      throw new Error('Senha incorreta. Verifique e tente novamente.')
+    }
+    const f = normalizeFuncionario(func)
+    return { id: f.id, nome: f.nome, cargo: f.cargo, departamento: f.departamento, cpf: f.cpf, tipoAcesso: f.tipoAcesso }
+  }
+  return req('/auth/funcionario', {
+    method: 'POST',
+    body: JSON.stringify({ cpf: digits, senha }),
+  })
 }
