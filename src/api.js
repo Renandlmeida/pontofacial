@@ -337,7 +337,7 @@ export async function createFuncionario(data) {
       id: uid(),
       senhaHash: `mock:${senhaTemporaria}`, // apenas para demo local; backend usará hash real
       codigo: payload.codigo || uid().slice(-4), // código para bater ponto
-      faceDescriptor: null,
+      faceDescriptor: payload.faceDescriptor || null,
     })
     state.employees.push(func)
     state.funcionarios = state.employees // mesma referência
