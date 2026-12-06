@@ -1,4 +1,4 @@
-// Utilitários de CPF e credenciais de acesso.
+// Utilitários de CPF, telefone e constantes de cadastro.
 
 export function apenasDigitos(valor) {
   return String(valor ?? '').replace(/\D/g, '')
@@ -10,6 +10,18 @@ export function formatarCPF(valor) {
     .replace(/(\d{3})(\d)/, '$1.$2')
     .replace(/(\d{3})(\d)/, '$1.$2')
     .replace(/(\d{3})(\d{1,2})$/, '$1-$2')
+}
+
+// Máscara progressiva de telefone brasileiro: (21) 98812-5125
+export function formatarTelefone(valor) {
+  const d = apenasDigitos(valor).slice(0, 11)
+  if (!d) return ''
+  const ddd = d.slice(0, 2)
+  const rest = d.slice(2)
+  if (d.length <= 2) return `(${ddd}`
+  if (rest.length <= 4) return `(${ddd}) ${rest}`
+  if (d.length <= 10) return `(${ddd}) ${rest.slice(0, 4)}-${rest.slice(4)}`
+  return `(${ddd}) ${rest.slice(0, 5)}-${rest.slice(5)}`
 }
 
 // Valida os dígitos verificadores do CPF (algoritmo oficial da Receita)
@@ -32,12 +44,9 @@ export function cpfValido(cpf) {
   return d === `${d.slice(0, 9)}${d1}${d2}`
 }
 
-// Senha temporária sem caracteres ambíguos (0/O, 1/l/I)
+// Código de uso único exibido ao administrador após o cadastro (mock local)
 export function gerarSenhaTemporaria(tamanho = 8) {
-  const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
-  const bytes = new Uint8Array(tamanho)
-  crypto.getRandomValues(bytes)
-  return Array.from(bytes, (b) => chars[b % chars.length]).join('')
+  return crypto.randomUUID().replaceAll('-', '').slice(0, tamanho).toUpperCase()
 }
 
 export const JORNADAS = [

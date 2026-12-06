@@ -9,7 +9,7 @@ import {
   resetFuncionarioSenha,
   USE_MOCK,
 } from '../api'
-import { DEPARTAMENTOS, JORNADAS, TIPOS_ACESSO, formatarCPF } from '../utils/cpf'
+import { JORNADAS, TIPOS_ACESSO, formatarCPF } from '../utils/cpf'
 import { getInitials, formatDateBR } from '../utils/format'
 import FuncionarioModal from '../components/FuncionarioModal.vue'
 import CredenciaisModal from '../components/CredenciaisModal.vue'

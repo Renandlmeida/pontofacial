@@ -2,6 +2,7 @@
 import { ref, reactive, watch, computed } from 'vue'
 import {
   formatarCPF,
+  formatarTelefone,
   cpfValido,
   JORNADAS,
   TIPOS_ACESSO,
@@ -80,6 +81,10 @@ watch(
 
 const onCpfInput = (e) => {
   form.cpf = formatarCPF(e.target.value)
+}
+
+const onTelefoneInput = (e) => {
+  form.telefone = formatarTelefone(e.target.value)
 }
 
 const validate = () => {
@@ -175,7 +180,7 @@ const viewFields = computed(() => [
 
         <div class="field">
           <label class="field-label" for="f-telefone">Telefone</label>
-          <input id="f-telefone" v-model="form.telefone" class="input mono" placeholder="(11) 99999-0000" inputmode="tel" autocomplete="off" />
+          <input id="f-telefone" :value="form.telefone" class="input mono" placeholder="(21) 98812-5125" inputmode="tel" autocomplete="off" @input="onTelefoneInput" />
         </div>
 
         <div class="field">

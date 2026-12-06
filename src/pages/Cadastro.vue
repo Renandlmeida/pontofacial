@@ -1,9 +1,9 @@
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import Camera from '../components/Camera.vue'
-import { loadModels, getFaceDescriptor } from '../face'
+import { loadModels, analyzeFace, getFaceDescriptor } from '../face'
 import { createFuncionario } from '../api'
-import { DEPARTAMENTOS, JORNADAS, TIPOS_ACESSO } from '../utils/cpf'
+import { DEPARTAMENTOS, JORNADAS, TIPOS_ACESSO, formatarTelefone } from '../utils/cpf'
 import {
   IconCamera,
   IconCheckCircle,
@@ -26,11 +26,28 @@ const form = reactive({
   codigo: '',
 })
 const faceDescriptor = ref(null)
+const faceDetected = ref(false)
+const modelsOk = ref(false)
 const capturing = ref(false)
 const saving = ref(false)
 const msg = ref(null)
 const cameraRef = ref(null)
 const credencial = ref(null)
+
+// Carrega os modelos de IA para desenhar os pontos do rosto em tempo real
+onMounted(() => {
+  loadModels()
+    .then(() => {
+      modelsOk.value = true
+    })
+    .catch(() => {})
+})
+
+const onFrame = async (video, canvas) => {
+  if (!modelsOk.value) return
+  const { detected } = await analyzeFace(video, canvas, { withDescriptor: false })
+  faceDetected.value = detected
+}
 
 const captureFace = async () => {
   const video = cameraRef.value?.getVideo()
@@ -51,6 +68,10 @@ const captureFace = async () => {
   } finally {
     capturing.value = false
   }
+}
+
+const onTelefoneInput = (e) => {
+  form.telefone = formatarTelefone(e.target.value)
 }
 
 const handleSubmit = async () => {
@@ -80,7 +101,7 @@ const handleSubmit = async () => {
     }
     // Limpa formulário
     Object.keys(form).forEach(key => {
-      if (key === 'jornada') form[key] = '8h'
+      if (key === 'jornada') form[key] = 'clt_44'
       else if (key === 'tipoAcesso') form[key] = 'ambos'
       else form[key] = ''
     })
@@ -133,13 +154,16 @@ const handleSubmit = async () => {
         <div class="panel-body capture-box">
           <Camera
             ref="cameraRef"
+            :on-frame="onFrame"
+            :interval="200"
+            overlay
+            :frame-state="faceDescriptor || faceDetected ? 'detected' : 'idle'"
             label="Posicione o rosto dentro dos guias para captura"
-            :frame-state="faceDescriptor ? 'detected' : 'idle'"
           >
             <template #hud-right>
               <span class="hud-badge" :class="{ ok: faceDescriptor }">
                 <IconShieldCheck :size="14" />
-                {{ faceDescriptor ? 'Biometria capturada' : 'Aguardando captura' }}
+                {{ faceDescriptor ? 'Biometria capturada' : faceDetected ? 'Rosto detectado' : 'Aguardando rosto' }}
               </span>
             </template>
           </Camera>
@@ -232,11 +256,13 @@ const handleSubmit = async () => {
               <label for="emp-telefone" class="field-label">Telefone</label>
               <input
                 id="emp-telefone"
-                v-model="form.telefone"
+                :value="form.telefone"
                 name="telefone"
                 class="input"
-                placeholder="(11) 99999-9999"
+                placeholder="(21) 98812-5125"
+                inputmode="tel"
                 autocomplete="off"
+                @input="onTelefoneInput"
               />
             </div>
 
@@ -256,7 +282,7 @@ const handleSubmit = async () => {
               <label for="emp-departamento" class="field-label">Departamento</label>
               <select v-model="form.departamento" class="input">
                 <option value="">Selecione…</option>
-                <option v-for="d in DEPARTAMENTOS" :key="d.value" :value="d.value">{{ d.label }}</option>
+                <option v-for="d in DEPARTAMENTOS" :key="d" :value="d">{{ d }}</option>
               </select>
             </div>
 
