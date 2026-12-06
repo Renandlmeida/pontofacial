@@ -156,9 +156,10 @@ const activeCount = computed(() => funcionarios.value.filter((f) => f.ativo).len
   <div class="page-shell">
     <div class="page-header">
       <div>
-        <h1 class="page-title">Funcionários</h1>
+        <p class="page-eyebrow">{{ activeCount }} pessoas</p>
+        <h1 class="page-title">A equipe.</h1>
         <p class="page-subtitle">
-          Cadastro, edição e gestão de colaboradores. Credenciais de acesso são geradas automaticamente.
+          Quem faz a empresa acontecer, todos os dias.
         </p>
       </div>
       <div class="page-actions">
@@ -240,77 +241,35 @@ const activeCount = computed(() => funcionarios.value.filter((f) => f.ativo).len
         </div>
       </div>
 
-      <div v-else class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Profissional</th>
-              <th>CPF</th>
-              <th>Cargo</th>
-              <th>Departamento</th>
-              <th>Jornada</th>
-              <th>Acesso</th>
-              <th>Admissão</th>
-              <th>Status</th>
-              <th class="actions-col">Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="f in funcionarios" :key="f.id">
-              <td>
-                <div class="emp-cell">
-                  <span class="avatar" aria-hidden="true">{{ getInitials(f.nome) }}</span>
-                  <div>
-                    <span class="emp-name">{{ f.nome }}</span>
-                    <span v-if="f.email" class="emp-sub">{{ f.email }}</span>
-                  </div>
-                </div>
-              </td>
-              <td class="mono">{{ formatarCPF(f.cpf) }}</td>
-              <td>{{ f.cargo || '—' }}</td>
-              <td>{{ f.departamento || '—' }}</td>
-              <td>{{ jornadaLabel(f.jornada) }}</td>
-              <td><span class="badge neutral">{{ acessoLabel(f.tipoAcesso) }}</span></td>
-              <td class="mono">{{ f.dataAdmissao ? formatDateBR(f.dataAdmissao) : '—' }}</td>
-              <td>
-                <span class="badge" :class="f.ativo ? 'entrada' : 'neutral'">
-                  {{ f.ativo ? 'Ativo' : 'Inativo' }}
-                </span>
-              </td>
-              <td class="actions-col">
-                <div class="row-actions">
-                  <button type="button" class="btn btn-secondary btn-sm" @click="openView(f)" :aria-label="`Visualizar ${f.nome}`" title="Visualizar">
-                    <IconEye :size="14" />
-                  </button>
-                  <button type="button" class="btn btn-secondary btn-sm" @click="openEdit(f)" aria-label="Editar" title="Editar">
-                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /></svg>
-                  </button>
-                  <button
-                    type="button"
-                    class="btn btn-secondary btn-sm"
-                    @click="handleToggleAtivo(f)"
-                    :aria-label="f.ativo ? `Desativar ${f.nome}` : `Reativar ${f.nome}`"
-                    :title="f.ativo ? 'Desativar' : 'Reativar'"
-                  >
-                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M12 2v10" />
-                      <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
-                    </svg>
-                  </button>
-                  <button
-                    type="button"
-                    class="btn btn-danger-outline btn-sm"
-                    @click="deleteTarget = f"
-                    :aria-label="`Excluir ${f.nome}`"
-                    title="Excluir"
-                  >
-                    <IconTrash :size="14" />
-                  </button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      <div v-else class="employee-roster">
+        <article v-for="f in funcionarios" :key="f.id" class="employee-card">
+          <div class="employee-card-heading">
+            <div class="employee-identity">
+              <span class="avatar" aria-hidden="true">{{ getInitials(f.nome) }}</span>
+              <div class="employee-name-block">
+                <h2 class="employee-name">{{ f.nome }}</h2>
+                <p class="employee-role">{{ f.cargo || 'Colaborador' }}<span v-if="f.departamento"> · {{ f.departamento }}</span></p>
+              </div>
+            </div>
+            <span class="badge" :class="f.ativo ? 'entrada' : 'neutral'">{{ f.ativo ? 'Ativo' : 'Inativo' }}</span>
+          </div>
+
+          <div class="employee-card-details">
+            <div><span>CPF</span><strong class="mono">{{ formatarCPF(f.cpf) }}</strong></div>
+            <div><span>Jornada</span><strong>{{ jornadaLabel(f.jornada) }}</strong></div>
+            <div><span>Acesso</span><strong>{{ acessoLabel(f.tipoAcesso) }}</strong></div>
+            <div><span>Admissão</span><strong>{{ f.dataAdmissao ? formatDateBR(f.dataAdmissao) : '—' }}</strong></div>
+          </div>
+
+          <div v-if="f.email" class="employee-card-email">{{ f.email }}</div>
+
+          <div class="employee-card-actions">
+            <button type="button" class="btn btn-secondary btn-sm" @click="openView(f)" :aria-label="`Visualizar ${f.nome}`" title="Visualizar"><IconEye :size="14" /><span>Ver perfil</span></button>
+            <button type="button" class="btn btn-secondary btn-sm" @click="openEdit(f)" :aria-label="`Editar ${f.nome}`" title="Editar"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /></svg><span>Editar</span></button>
+            <button type="button" class="btn btn-secondary btn-sm" @click="handleToggleAtivo(f)" :aria-label="f.ativo ? `Desativar ${f.nome}` : `Reativar ${f.nome}`" :title="f.ativo ? 'Desativar' : 'Reativar'"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10" /><path d="M18.36 6.64a9 9 0 1 1-12.73 0" /></svg><span>{{ f.ativo ? 'Afastar' : 'Reativar' }}</span></button>
+            <button type="button" class="btn btn-danger-outline btn-sm" @click="deleteTarget = f" :aria-label="`Excluir ${f.nome}`" title="Excluir"><IconTrash :size="14" /><span>Excluir</span></button>
+          </div>
+        </article>
       </div>
     </section>
 

@@ -139,9 +139,10 @@ const handleLogout = () => {
   <div class="page-shell">
     <div class="page-header">
       <div>
-        <h1 class="page-title">Painel Administrativo</h1>
+        <p class="page-eyebrow">Administração</p>
+        <h1 class="page-title">O livro de ponto, aberto.</h1>
         <p class="page-subtitle">
-          Monitoramento das marcações de hoje e gerenciamento da base de colaboradores.
+          Cada batida fica registrada com hora e forma de registro. Nada se apaga, nada se ajusta escondido.
         </p>
       </div>
       <div class="page-actions">

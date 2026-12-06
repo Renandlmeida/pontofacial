@@ -30,7 +30,7 @@ export function BrandLogo({ size = 24 } = {}) {
   const corner = (d) =>
     h('path', {
       d,
-      stroke: '#38BDF8',
+      stroke: '#D58C4F',
       'stroke-width': 3,
       'stroke-linecap': 'round',
     })
@@ -42,10 +42,10 @@ export function BrandLogo({ size = 24 } = {}) {
       corner('M31 12H34.5C35.3284 12 36 12.6716 36 13.5V17'),
       corner('M12 31V34.5C12 35.3284 12.6716 36 13.5 36H17'),
       corner('M31 36H34.5C35.3284 36 36 35.3284 36 34.5V31'),
-      h('circle', { cx: 24, cy: 21, r: 4.5, stroke: '#F8FAFC', 'stroke-width': 2.5 }),
+      h('circle', { cx: 24, cy: 21, r: 4.5, stroke: '#F7F0E5', 'stroke-width': 2.5 }),
       h('path', {
         d: 'M16.5 32C17.8 28.8 20.6 27 24 27C27.4 27 30.2 28.8 31.5 32',
-        stroke: '#10B981',
+        stroke: '#8DAD79',
         'stroke-width': 2.7,
         'stroke-linecap': 'round',
       }),

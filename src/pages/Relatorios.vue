@@ -208,9 +208,10 @@ const exportCsv = () => {
   <div class="page-shell">
     <div class="page-header">
       <div>
-        <h1 class="page-title">Relatórios de Ponto</h1>
+        <p class="page-eyebrow">Fechamento</p>
+        <h1 class="page-title">Relatórios.</h1>
         <p class="page-subtitle">
-          Consolidação de horas trabalhadas, assiduidade e auditoria de marcações por período.
+          Tudo que o contador e o RH precisam, sem conferir folha por folha.
         </p>
       </div>
       <div class="page-actions">

@@ -54,24 +54,24 @@ const ticks = computed(() => {
     <svg :viewBox="`0 0 ${W} ${H}`" class="w-full" role="img" :aria-label="title">
       <defs>
         <linearGradient id="freqFill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#1D4ED8" stop-opacity="0.18" />
-          <stop offset="100%" stop-color="#1D4ED8" stop-opacity="0.02" />
+          <stop offset="0%" stop-color="#285E40" stop-opacity="0.18" />
+          <stop offset="100%" stop-color="#285E40" stop-opacity="0.02" />
         </linearGradient>
       </defs>
 
       <g v-for="t in ticks" :key="t.y">
-        <line :x1="PAD.left" :x2="W - PAD.right" :y1="t.y" :y2="t.y" stroke="#E2E8F0" stroke-width="1" />
-        <text :x="PAD.left - 8" :y="t.y + 4" text-anchor="end" font-size="10" fill="#94A3B8">{{ t.v.toFixed(0) }}{{ tickSuffix }}</text>
+        <line :x1="PAD.left" :x2="W - PAD.right" :y1="t.y" :y2="t.y" stroke="#E5DDCF" stroke-width="1" />
+        <text :x="PAD.left - 8" :y="t.y + 4" text-anchor="end" font-size="10" fill="#918674">{{ t.v.toFixed(0) }}{{ tickSuffix }}</text>
       </g>
 
       <path :d="areaPath" fill="url(#freqFill)" />
-      <path :d="linePath" fill="none" stroke="#1D4ED8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path :d="linePath" fill="none" stroke="#285E40" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
 
       <g v-for="p in points" :key="p.label">
-        <circle :cx="p.x" :cy="p.y" r="3.5" fill="#fff" stroke="#1D4ED8" stroke-width="2">
+        <circle :cx="p.x" :cy="p.y" r="3.5" fill="#fffdf8" stroke="#285E40" stroke-width="2">
           <title>{{ p.label }}: {{ p.value.toFixed(1) }}%</title>
         </circle>
-        <text :x="p.x" :y="H - 10" text-anchor="middle" font-size="11" fill="#64748B">{{ p.label }}</text>
+        <text :x="p.x" :y="H - 10" text-anchor="middle" font-size="11" fill="#777568">{{ p.label }}</text>
       </g>
     </svg>
   </div>

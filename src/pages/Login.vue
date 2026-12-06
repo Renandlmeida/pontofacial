@@ -73,8 +73,13 @@ const handleSubmit = async () => {
         </span>
         <div>
           <p class="auth-title">PontoFacial</p>
-          <p class="auth-sub">{{ isAdmin ? 'Acesso administrativo' : 'Acesso do funcionário' }}</p>
+          <p class="auth-sub">Gente &amp; Jornada</p>
         </div>
+      </div>
+
+      <div class="auth-intro">
+        <h1>Bem-vindo de volta.</h1>
+        <p>Escolha como você quer entrar.</p>
       </div>
 
       <!-- Tabs -->

@@ -59,8 +59,8 @@ const formatValue = (v: number) =>
     <svg :viewBox="`0 0 ${W} ${H}`" class="w-full" role="img" :aria-label="title">
       <!-- gridlines -->
       <g v-for="t in ticks" :key="t.y">
-        <line :x1="PAD.left" :x2="W - PAD.right" :y1="t.y" :y2="t.y" stroke="#E2E8F0" stroke-width="1" />
-        <text :x="PAD.left - 8" :y="t.y + 4" text-anchor="end" font-size="10" fill="#94A3B8">{{ formatValue(Math.round(t.v)) }}</text>
+        <line :x1="PAD.left" :x2="W - PAD.right" :y1="t.y" :y2="t.y" stroke="#E5DDCF" stroke-width="1" />
+        <text :x="PAD.left - 8" :y="t.y + 4" text-anchor="end" font-size="10" fill="#918674">{{ formatValue(Math.round(t.v)) }}</text>
       </g>
 
       <!-- bars -->
@@ -71,10 +71,10 @@ const formatValue = (v: number) =>
           :width="b.width"
           :height="Math.max(b.height, 2)"
           rx="4"
-          :fill="b.value === 0 ? '#E2E8F0' : '#1D4ED8'"
+          :fill="b.value === 0 ? '#E5DDCF' : '#285E40'"
           class="transition-opacity hover:opacity-80"
         />
-        <text :x="b.x + b.width / 2" :y="H - 10" text-anchor="middle" font-size="11" fill="#64748B">{{ b.label }}</text>
+        <text :x="b.x + b.width / 2" :y="H - 10" text-anchor="middle" font-size="11" fill="#777568">{{ b.label }}</text>
         <title>{{ b.label }}: {{ formatValue(b.value) }}</title>
       </g>
     </svg>
