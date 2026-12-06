@@ -74,9 +74,10 @@ const handleSubmit = async () => {
   <div class="page-shell">
     <div class="page-header">
       <div>
-        <h1 class="page-title">Cadastro de Profissional</h1>
+        <p class="page-eyebrow">Novo colaborador</p>
+        <h1 class="page-title">Bem-vindo à equipe.</h1>
         <p class="page-subtitle">
-          Registre novos colaboradores e capture o padrão biométrico facial para uso no terminal de ponto.
+          Dois passos: o rosto (opcional) e os dados. Em poucos minutos a pessoa já está pronta para bater ponto.
         </p>
       </div>
       <div class="page-actions">
@@ -97,7 +98,7 @@ const handleSubmit = async () => {
         <div class="panel-header">
           <div class="panel-title-group">
             <div>
-              <h2 class="panel-title">1. Captura Biométrica Facial</h2>
+              <h2 class="panel-title">01 · O rosto</h2>
               <p class="panel-subtitle">Olhe diretamente para a câmera em ambiente iluminado.</p>
             </div>
           </div>
@@ -153,7 +154,7 @@ const handleSubmit = async () => {
       <section class="panel" aria-label="Dados cadastrais do profissional">
         <div class="panel-header">
           <div>
-            <h2 class="panel-title">2. Dados do Colaborador</h2>
+            <h2 class="panel-title">02 · Os dados</h2>
             <p class="panel-subtitle">Informações de identificação e código de acesso.</p>
           </div>
         </div>

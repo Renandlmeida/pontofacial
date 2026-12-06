@@ -58,6 +58,48 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* PontoFacial visual refresh: calm surfaces, crisp blue actions and clearer hierarchy. */
+:root {
+  --bg: #f3f6fb;
+  --surface: #ffffff;
+  --surface-subtle: #f7f9fc;
+  --surface-hover: #eff4fb;
+  --nav-bg: #101b31;
+  --nav-border: rgba(148, 163, 184, 0.16);
+  --nav-text: #a8b5ca;
+  --nav-pill-active: #24334d;
+  --text: #14213a;
+  --text-secondary: #34445f;
+  --muted: #71809a;
+  --border: #e4eaf3;
+  --border-strong: #d4ddea;
+  --shadow-sm: 0 1px 2px rgba(18, 35, 62, 0.05);
+  --shadow-md: 0 3px 8px rgba(18, 35, 62, 0.045), 0 12px 28px rgba(18, 35, 62, 0.045);
+  --shadow-lg: 0 24px 72px rgba(7, 18, 38, 0.28);
+  --accent: #2454db;
+  --accent-hover: #1944c0;
+  --accent-soft: #edf3ff;
+  --accent-border: #cbd9ff;
+  --green: #07966e;
+  --green-hover: #087a5c;
+  --green-soft: #eaf8f2;
+  --green-border: #b9e8d2;
+  --red: #df3434;
+  --red-hover: #c62a2a;
+  --red-soft: #fff1f0;
+  --red-border: #ffd1ce;
+  --amber: #b87908;
+  --amber-soft: #fff8e8;
+  --amber-border: #f5dfaa;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+}
+
+body {
+  background-image: radial-gradient(ellipse at 50% -24rem, rgba(37, 84, 219, 0.08), transparent 52rem);
+}
+
 *,
 *::before,
 *::after {
@@ -129,7 +171,7 @@ select {
   max-width: 1280px;
   margin: 0 auto;
   padding: 0 24px;
-  min-height: 64px;
+  min-height: 62px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -150,9 +192,10 @@ select {
   height: 36px;
   display: grid;
   place-items: center;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 11px;
+  background: linear-gradient(145deg, #2862ef, #1646c5);
+  border: 1px solid rgba(155, 184, 255, 0.32);
+  box-shadow: 0 5px 16px rgba(25, 73, 191, 0.26);
 }
 
 .brand-text {
@@ -188,10 +231,10 @@ select {
   align-items: center;
   gap: 8px;
   padding: 8px 14px;
-  border-radius: 8px;
+  border-radius: 9px;
   color: var(--nav-text);
   text-decoration: none;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
   transition: color 0.15s ease, background-color 0.15s ease;
@@ -205,7 +248,7 @@ select {
 .topbar-link.active {
   color: var(--nav-text-active);
   background: var(--nav-pill-active);
-  box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.18), 0 4px 14px rgba(0, 0, 0, 0.12);
 }
 
 .topbar-meta {
@@ -246,7 +289,7 @@ select {
 .main-content {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 28px 24px 56px;
+  padding: 30px 24px 60px;
 }
 
 .page-shell {
@@ -266,8 +309,8 @@ select {
 
 .page-title {
   margin: 0;
-  font-size: 24px;
-  font-weight: 700;
+  font-size: 27px;
+  font-weight: 730;
   letter-spacing: -0.025em;
   color: var(--text);
   line-height: 1.2;
@@ -292,6 +335,12 @@ select {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.panel:hover {
+  border-color: #d8e1ef;
+  box-shadow: 0 5px 12px rgba(18, 35, 62, 0.05), 0 16px 34px rgba(18, 35, 62, 0.055);
 }
 
 .panel-header {
@@ -907,7 +956,7 @@ select {
   gap: 8px;
   padding: 10px 18px;
   min-height: 42px;
-  border-radius: 8px;
+  border-radius: 10px;
   border: 1px solid transparent;
   font-size: 14px;
   font-weight: 600;
@@ -915,7 +964,7 @@ select {
   text-decoration: none;
   white-space: nowrap;
   touch-action: manipulation;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .btn:disabled {
@@ -924,12 +973,15 @@ select {
 }
 
 .btn-primary {
-  background: var(--accent);
+  background: linear-gradient(135deg, #2b61ed, #204bc9);
   color: #ffffff;
+  box-shadow: 0 4px 10px rgba(36, 84, 219, 0.18);
 }
 
 .btn-primary:hover:not(:disabled) {
   background: var(--accent-hover);
+  box-shadow: 0 6px 16px rgba(36, 84, 219, 0.24);
+  transform: translateY(-1px);
 }
 
 .btn-success {
@@ -1660,16 +1712,20 @@ select {
   display: grid;
   place-items: center;
   padding: 24px;
-  background: radial-gradient(circle at 50% 30%, #172540 0%, #0b1120 75%);
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(39, 86, 200, 0.3), transparent 34rem),
+    radial-gradient(circle at 12% 90%, rgba(14, 165, 233, 0.08), transparent 28rem),
+    #0b1324;
 }
 .auth-card {
   width: 100%;
   max-width: 400px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: 18px;
   box-shadow: var(--shadow-lg);
-  padding: 32px 28px;
+  padding: 34px 30px;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(255, 255, 255, 0.16);
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -1682,13 +1738,94 @@ select {
 .auth-back { text-align: center; font-size: 13px; color: var(--accent); text-decoration: none; }
 .auth-back:hover { text-decoration: underline; }
 
-.auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 10px; background: var(--surface-subtle); border: 1px solid var(--border); }
+.auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 11px; background: #f2f5fa; border: 1px solid var(--border); }
 .auth-tab { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 10px; border: none; border-radius: 8px; background: transparent; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; transition: all 0.15s ease; }
 .auth-tab:hover { color: var(--text); }
-.auth-tab.active { background: var(--surface); color: var(--accent); box-shadow: var(--shadow-sm, 0 1px 3px rgba(15,23,42,0.08)); }
+.auth-tab.active { background: var(--surface); color: var(--accent); box-shadow: 0 2px 6px rgba(15, 32, 64, 0.1); }
 
 .session-chip { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border-radius: 999px; background: var(--surface-subtle); border: 1px solid var(--border); font-size: 12.5px; }
 .session-avatar { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; text-transform: uppercase; }
 .session-name { font-weight: 600; color: var(--text); max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .session-logout { border: none; background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; padding: 2px 6px; border-radius: 6px; }
 .session-logout:hover { color: var(--red); background: var(--red-soft); }
+
+/* Small details shared across the attendance terminal and the admin views. */
+.input,
+.filter-input,
+.search-input,
+.code-input {
+  border-radius: 10px;
+  border-color: #d6dfed;
+  background-color: #fff;
+}
+
+.input::placeholder,
+.search-input::placeholder,
+.code-input::placeholder {
+  color: #9aa8bc;
+}
+
+.input:focus,
+.filter-input:focus,
+.search-input:focus,
+.code-input:focus {
+  border-color: #7395f2;
+  box-shadow: 0 0 0 3px rgba(36, 84, 219, 0.12);
+  outline: none;
+}
+
+.kpi-card {
+  border-radius: 15px;
+  box-shadow: 0 2px 6px rgba(18, 35, 62, 0.04), 0 8px 22px rgba(18, 35, 62, 0.035);
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+  border-color: #d4deed;
+  box-shadow: 0 8px 20px rgba(18, 35, 62, 0.07);
+}
+
+.data-table tbody tr:hover {
+  background: #f4f7fc;
+}
+
+.camera-frame {
+  border-radius: 15px;
+  border-color: #17243a;
+  box-shadow: 0 8px 24px rgba(9, 19, 36, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.kiosk-btn.entrada {
+  background: linear-gradient(135deg, #0aa77b, #078760);
+}
+
+.kiosk-btn.saida {
+  background: linear-gradient(135deg, #e64242, #cc292d);
+}
+
+.auth-brand .brand-mark {
+  width: 42px;
+  height: 42px;
+  background: #f2f7ff;
+  border: 1px solid #e2ebfa;
+  box-shadow: none;
+}
+
+.auth-brand .brand-mark svg path:first-child,
+.auth-brand .brand-mark svg path:nth-child(2),
+.auth-brand .brand-mark svg path:nth-child(3),
+.auth-brand .brand-mark svg path:nth-child(4) {
+  stroke: #2454db;
+}
+
+.auth-brand .brand-mark svg circle {
+  stroke: #17243b;
+}
+
+@media (max-width: 768px) {
+  .topbar-inner { min-height: 58px; }
+  .page-title { font-size: 24px; }
+  .panel-header { padding: 16px 18px; }
+  .panel-body { padding: 18px; }
+}

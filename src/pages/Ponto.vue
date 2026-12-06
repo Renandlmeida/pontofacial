@@ -244,9 +244,10 @@ const frameState = computed(() =>
   <div class="page-shell">
     <div class="page-header">
       <div>
-        <h1 class="page-title">Terminal de Registro de Ponto</h1>
+        <p class="page-eyebrow">Terminal de ponto</p>
+        <h1 class="page-title">Bom dia. Que bom ver você.</h1>
         <p class="page-subtitle">
-          Posicione-se diante da câmera e toque em <strong>Entrada</strong> ou <strong>Saída</strong> para registrar.
+          Fique de frente para a câmera, com o rosto bem iluminado, e escolha se está chegando ou saindo.
         </p>
       </div>
       <div class="page-actions">

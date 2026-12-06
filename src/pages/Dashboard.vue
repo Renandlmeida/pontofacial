@@ -1,14 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import Sidebar from '../dashboard/components/Sidebar.vue'
-import Header from '../dashboard/components/Header.vue'
 import StatCard from '../dashboard/components/StatCard.vue'
 import BarChart from '../dashboard/components/BarChart.vue'
 import LineChart from '../dashboard/components/LineChart.vue'
 import RecordsTable from '../dashboard/components/RecordsTable.vue'
 import { employees, kpis, recentRecords, hoursWorked, attendanceRate, departmentShare } from '../dashboard/data'
 
-const sidebarOpen = ref(false)
 const search = ref('')
 
 const filteredRecords = ref(recentRecords)
@@ -27,31 +24,23 @@ const onSearch = (q: string) => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-slate-50 text-slate-800">
-    <Sidebar :open="sidebarOpen" @close="sidebarOpen = false" />
-
-    <div class="lg:pl-64">
-      <Header @toggle="sidebarOpen = !sidebarOpen" @search="onSearch" />
-
-      <main class="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">
+  <div class="dashboard-page page-shell">
         <!-- Page heading -->
-        <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div class="page-header">
           <div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Dashboard</h1>
-            <p class="mt-1 text-sm text-slate-500">Visão geral da gestão de ponto — sexta-feira, 5 de dezembro</p>
+            <p class="page-eyebrow">Visão geral</p>
+            <h1 class="page-title">Como está a casa hoje.</h1>
+            <p class="page-subtitle">Um retrato honesto do dia: quem chegou, quem falta e como a semana está indo.</p>
           </div>
-          <div class="flex gap-2">
-            <button class="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50">
-              Exportar
-            </button>
-            <button class="rounded-lg bg-blue-900 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-800">
-              + Novo funcionário
-            </button>
+          <div class="page-actions dashboard-actions">
+            <input v-model="search" class="search-input dashboard-search" type="search" placeholder="Buscar nos registros" aria-label="Buscar nos registros" @input="onSearch(search)" />
+            <router-link to="/relatorios" class="btn btn-secondary">Ver relatórios</router-link>
+            <router-link to="/cadastro" class="btn btn-primary">+ Novo funcionário</router-link>
           </div>
         </div>
 
         <!-- KPI cards -->
-        <section class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <section class="dashboard-kpis">
           <StatCard
             title="Total de funcionários"
             :value="kpis.totalEmployees"
@@ -87,8 +76,8 @@ const onSearch = (q: string) => {
         </section>
 
         <!-- Charts row -->
-        <section class="mb-6 grid grid-cols-1 gap-4 xl:grid-cols-3">
-          <div class="xl:col-span-2">
+        <section class="dashboard-charts">
+          <div class="chart-wide">
             <BarChart
               title="Horas trabalhadas"
               subtitle="Total de horas registradas por dia na última semana"
@@ -105,14 +94,14 @@ const onSearch = (q: string) => {
         </section>
 
         <!-- Secondary row: departments + employees preview -->
-        <section class="mb-6 grid grid-cols-1 gap-4 xl:grid-cols-3">
+        <section class="dashboard-lower">
           <BarChart
             title="Distribuição por departamento"
             subtitle="Participação de cada área no total de funcionários"
             :data="departmentShare"
             unit="%"
           />
-          <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-2">
+          <div class="team-card">
             <div class="mb-4 flex items-center justify-between">
               <div>
                 <h3 class="text-sm font-semibold text-slate-800">Equipe</h3>
@@ -148,7 +137,5 @@ const onSearch = (q: string) => {
 
         <!-- Recent records -->
         <RecordsTable :records="filteredRecords" />
-      </main>
-    </div>
   </div>
 </template>

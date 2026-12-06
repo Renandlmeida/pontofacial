@@ -47,13 +47,13 @@ onMounted(() => {
 
   <header class="topbar">
     <div class="topbar-inner">
-      <router-link to="/" class="brand" aria-label="PontoFacial — Ir para o terminal de ponto">
+      <router-link to="/" class="brand" aria-label="PontoFacial — Bater ponto">
         <span class="brand-mark">
           <BrandLogo :size="24" />
         </span>
         <span class="brand-text">
           <span class="brand-name" translate="no">PontoFacial</span>
-          <span class="brand-sub">Controle Biométrico</span>
+          <span class="brand-sub">Gente &amp; Jornada</span>
         </span>
       </router-link>
 
@@ -65,7 +65,7 @@ onMounted(() => {
           :class="{ active: isActive('/', true) }"
         >
           <IconScanFace :size="17" />
-          <span>Registrar Ponto</span>
+          <span>Bater ponto</span>
         </router-link>
         <template v-if="isAdmin">
           <router-link
@@ -82,7 +82,7 @@ onMounted(() => {
             :class="{ active: isActive('/funcionarios') }"
           >
             <IconUsers :size="17" />
-            <span>Funcionários</span>
+            <span>Equipe</span>
           </router-link>
           <router-link
             to="/relatorios"
@@ -98,7 +98,7 @@ onMounted(() => {
             :class="{ active: isActive('/dashboard') }"
           >
             <IconDashboard :size="17" />
-            <span>Dashboard</span>
+            <span>Visão geral</span>
           </router-link>
           <router-link
             to="/admin"
@@ -106,7 +106,7 @@ onMounted(() => {
             :class="{ active: isActive('/admin') }"
           >
             <IconDashboard :size="17" />
-            <span>Painel Admin</span>
+            <span>Administração</span>
           </router-link>
         </template>
         <router-link
