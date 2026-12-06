@@ -36,6 +36,13 @@ const filters = ref({ busca: '', departamento: '', status: '' })
 const modal = ref({ open: false, mode: 'create', funcionario: null, apiError: '' })
 const deleteTarget = ref(null)
 const deleting = ref(false)
+
+const askDelete = (f) => {
+  deleteTarget.value = f
+}
+const cancelDelete = () => {
+  deleteTarget.value = null
+}
 const credentials = ref({ open: false, nome: '', credencial: null })
 const formSaving = ref(false)
 
@@ -267,7 +274,7 @@ const activeCount = computed(() => funcionarios.value.filter((f) => f.ativo).len
             <button type="button" class="btn btn-secondary btn-sm" @click="openView(f)" :aria-label="`Visualizar ${f.nome}`" title="Visualizar"><IconEye :size="14" /><span>Ver perfil</span></button>
             <button type="button" class="btn btn-secondary btn-sm" @click="openEdit(f)" :aria-label="`Editar ${f.nome}`" title="Editar"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /></svg><span>Editar</span></button>
             <button type="button" class="btn btn-secondary btn-sm" @click="handleToggleAtivo(f)" :aria-label="f.ativo ? `Desativar ${f.nome}` : `Reativar ${f.nome}`" :title="f.ativo ? 'Desativar' : 'Reativar'"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10" /><path d="M18.36 6.64a9 9 0 1 1-12.73 0" /></svg><span>{{ f.ativo ? 'Afastar' : 'Reativar' }}</span></button>
-            <button type="button" class="btn btn-danger-outline btn-sm" @click="deleteTarget = f" :aria-label="`Excluir ${f.nome}`" title="Excluir"><IconTrash :size="14" /><span>Excluir</span></button>
+            <button type="button" class="btn btn-danger-outline btn-sm" @click="askDelete(f)" :aria-label="`Excluir ${f.nome}`" title="Excluir"><IconTrash :size="14" /><span>Excluir</span></button>
           </div>
         </article>
       </div>
@@ -299,7 +306,7 @@ const activeCount = computed(() => funcionarios.value.filter((f) => f.ativo).len
       confirm-label="Excluir funcionário"
       :loading="deleting"
       :on-confirm="confirmDelete"
-      :on-cancel="deleteTarget = null"
+      :on-cancel="cancelDelete"
     />
   </div>
 </template>

@@ -27,6 +27,16 @@ const safeRedirect = () => {
   return typeof r === 'string' && r.startsWith('/') ? r : null
 }
 
+// Garante a navegação pós-login: se o router falhar, força carregamento da rota
+const goTo = async (dest) => {
+  try {
+    const failure = await router.push(dest)
+    if (failure) window.location.assign(dest)
+  } catch {
+    window.location.assign(dest)
+  }
+}
+
 const onCpfInput = (e) => {
   funcForm.value.cpf = formatarCPF(e.target.value)
 }
@@ -41,7 +51,7 @@ const handleSubmit = async () => {
         return
       }
       await login(adminForm.value.email, adminForm.value.senha)
-      router.push(safeRedirect() || '/admin')
+      await goTo(safeRedirect() || '/admin')
     } else {
       if (!funcForm.value.cpf.trim() || !funcForm.value.senha) {
         error.value = 'Informe CPF e senha.'
@@ -52,7 +62,7 @@ const handleSubmit = async () => {
         return
       }
       await loginFuncionario(funcForm.value.cpf, funcForm.value.senha)
-      router.push(safeRedirect() || '/')
+      await goTo(safeRedirect() || '/')
     }
   } catch (err) {
     error.value = err.message
