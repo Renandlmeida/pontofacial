@@ -671,3 +671,12 @@ h1, h2, h3, .page-title, .kpi-value, .kiosk-time {
   .auth-screen { padding: 36px 24px 48px; }
   .auth-card { gap: 20px; }
 }
+
+/* Terminal de ponto em duas colunas - usando CSS do index.css */
+.main-content:has(.kiosk-page-shell) { width: 100%; max-width: none; padding: 12px; }
+.kiosk-greeting .kiosk-time { color: var(--text); font-family: var(--font-serif); font-size: clamp(62px, 6vw, 90px); font-weight: 500; line-height: .98; letter-spacing: -.055em; font-variant-numeric: lining-nums; }
+.kiosk-greeting .kiosk-date { margin: 2px 0 8px; font-size: 14px; }
+.kiosk-greeting .status-pill { padding: 5px 10px; font-size: 11px; }
+.kiosk-code-card { padding: 12px 14px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-sm); }
+.kiosk-code-form .code-input { height: 42px; border-radius: 12px; font-size: 14px; }
+.kiosk-code-form .btn { min-height: 42px; padding: 8px 14px; border-radius: 12px; }
