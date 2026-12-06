@@ -250,7 +250,7 @@ const frameState = computed(() =>
           Fique de frente para a câmera, com o rosto bem iluminado, e escolha se está chegando ou saindo.
         </p>
       </div>
-      <div class="page-actions">
+      <div class="page-actions" v-if="isAdmin">
         <router-link to="/cadastro" class="btn btn-secondary btn-sm">
           <IconUserPlus :size="15" />
           Cadastrar profissional

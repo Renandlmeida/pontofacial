@@ -1,12 +1,17 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { login, loginFuncionario } from '../auth'
 import { formatarCPF, cpfValido } from '../utils/cpf'
 import { IconLogin, IconShieldCheck, IconUsers } from '../components/Icons'
+import { seedDemoData, USE_MOCK } from '../api'
 
 const router = useRouter()
 const route = useRoute()
+
+onMounted(() => {
+  if (USE_MOCK) seedDemoData()
+})
 
 const tab = ref(route.query.role === 'admin' ? 'admin' : 'funcionario')
 

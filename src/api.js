@@ -180,7 +180,27 @@ export async function seedDemoData() {
     { id: 'p-15', funcionarioId: 'demo-4', nome: 'Rafael Mendes Rocha', tipo: 'saida', metodo: 'codigo', criadoEm: dayAt(1, 17, 50) },
   ]
 
-  saveMock({ employees: demoEmployees, punches: demoPunches, funcionarios: [] })
+  saveMock({
+    employees: demoEmployees,
+    punches: demoPunches,
+    funcionarios: [
+      {
+        id: 'func-demo-1',
+        nome: 'Teste Funcionário',
+        cpf: '52998224725',
+        email: 'teste@example.com',
+        telefone: '(11) 99999-9999',
+        cargo: 'Analista',
+        departamento: 'TI',
+        dataAdmissao: '2024-01-15',
+        jornada: '8h',
+        tipoAcesso: 'ambos',
+        ativo: true,
+        senhaHash: 'mock:123456',
+        criadoEm: new Date().toISOString(),
+      },
+    ],
+  })
 }
 
 // ---------- funcionários (RH) ----------
