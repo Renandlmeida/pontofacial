@@ -11,10 +11,15 @@ export const USE_MOCK = !BASE || import.meta.env.VITE_MOCK === 'true'
 // ---------- helpers ----------
 
 const LS_KEY = 'sistema_ponto_mock'
+// Incrementar quando o formato dos dados mudar — dados antigos são descartados
+const LS_VERSION = 2
 
 function loadMock() {
   try {
     const state = JSON.parse(localStorage.getItem(LS_KEY)) || {}
+    if (state.v !== LS_VERSION) {
+      return { employees: [], punches: [], funcionarios: [] }
+    }
     // employees e funcionarios são a mesma lista unificada;
     // usa employees como fonte (funcionarios é mantido por compatibilidade)
     const unified = state.employees?.length ? state.employees : state.funcionarios || []
@@ -43,6 +48,7 @@ function saveMock(state) {
   // Sincroniza employees e funcionarios (mesma lista unificada)
   const unified = state.employees || state.funcionarios || []
   localStorage.setItem(LS_KEY, JSON.stringify({
+    v: LS_VERSION,
     employees: unified,
     punches: state.punches || [],
     funcionarios: unified,
@@ -178,11 +184,11 @@ export async function seedDemoData({ force = false } = {}) {
   }
 
   const demoEmployees = [
-    { id: 'demo-1', nome: 'Ana Beatriz Costa', cargo: 'Gerente de Operações', codigo: '1001', faceDescriptor: [0.1], cpf: '11144477735', departamento: 'Operações', jornada: 'clt_44', tipoAcesso: 'ambos', ativo: true },
-    { id: 'demo-2', nome: 'Carlos Eduardo Lima', cargo: 'Analista de Sistemas', codigo: '1002', faceDescriptor: [0.2], cpf: '12345678909', departamento: 'Tecnologia', jornada: 'clt_44', tipoAcesso: 'ambos', ativo: true },
-    { id: 'demo-3', nome: 'Mariana Souza Almeida', cargo: 'Coordenadora de RH', codigo: '1003', faceDescriptor: [0.3], cpf: '39053344705', departamento: 'RH', jornada: 'clt_44', tipoAcesso: 'ambos', ativo: true },
-    { id: 'demo-4', nome: 'Rafael Mendes Rocha', cargo: 'Técnico de Segurança', codigo: '1004', faceDescriptor: null, cpf: '71428793860', departamento: 'Operações', jornada: 'clt_44', tipoAcesso: 'codigo', ativo: true },
-    { id: 'demo-5', nome: 'Juliana Ferreira Dias', cargo: 'Supervisora Logística', codigo: '1005', faceDescriptor: [0.5], cpf: '98765432100', departamento: 'Logística', jornada: 'clt_44', tipoAcesso: 'facial', ativo: true },
+    { id: 'demo-1', nome: 'Ana Beatriz Costa', cargo: 'Gerente de Operações', codigo: '1001', faceDescriptor: [0.1], cpf: '11144477735', departamento: 'Operações', jornada: 'clt_44', tipoAcesso: 'ambos', ativo: true, senhaHash: 'mock:123456' },
+    { id: 'demo-2', nome: 'Carlos Eduardo Lima', cargo: 'Analista de Sistemas', codigo: '1002', faceDescriptor: [0.2], cpf: '12345678909', departamento: 'Tecnologia', jornada: 'clt_44', tipoAcesso: 'ambos', ativo: true, senhaHash: 'mock:123456' },
+    { id: 'demo-3', nome: 'Mariana Souza Almeida', cargo: 'Coordenadora de RH', codigo: '1003', faceDescriptor: [0.3], cpf: '39053344705', departamento: 'RH', jornada: 'clt_44', tipoAcesso: 'ambos', ativo: true, senhaHash: 'mock:123456' },
+    { id: 'demo-4', nome: 'Rafael Mendes Rocha', cargo: 'Técnico de Segurança', codigo: '1004', faceDescriptor: null, cpf: '71428793860', departamento: 'Operações', jornada: 'clt_44', tipoAcesso: 'codigo', ativo: true, senhaHash: 'mock:123456' },
+    { id: 'demo-5', nome: 'Juliana Ferreira Dias', cargo: 'Supervisora Logística', codigo: '1005', faceDescriptor: [0.5], cpf: '98765432100', departamento: 'Logística', jornada: 'clt_44', tipoAcesso: 'facial', ativo: true, senhaHash: 'mock:123456' },
   ]
 
   const demoPunches = [
@@ -255,6 +261,8 @@ function normalizeFuncionario(f) {
     // Campos para bater ponto
     codigo: f.codigo || f.id.slice(-4),
     faceDescriptor: f.faceDescriptor || null,
+    // Credencial de login (mock)
+    senhaHash: f.senhaHash || null,
   }
 }
 
