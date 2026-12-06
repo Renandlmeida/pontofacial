@@ -1,28 +1,20 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import Ponto from './pages/Ponto.vue'
-import Cadastro from './pages/Cadastro.vue'
-import Admin from './pages/Admin.vue'
-import Relatorios from './pages/Relatorios.vue'
-import Dashboard from './pages/Dashboard.vue'
-import Funcionarios from './pages/Funcionarios.vue'
-import Login from './pages/Login.vue'
-import MeusRegistros from './pages/MeusRegistros.vue'
 import { isLoggedIn, funcLoggedIn } from './auth'
 
 const router = createRouter({
   history: createWebHistory(),
   routes: [
     // Terminal de ponto: público (quiosque físico na empresa)
-    { path: '/', component: Ponto },
+    { path: '/', component: () => import('./pages/Ponto.vue') },
     // Áreas administrativas: somente admin
-    { path: '/cadastro', component: Cadastro, meta: { requiresAuth: true } },
-    { path: '/admin', component: Admin, meta: { requiresAuth: true } },
-    { path: '/relatorios', component: Relatorios, meta: { requiresAuth: true } },
-    { path: '/dashboard', component: Dashboard, meta: { requiresAuth: true } },
-    { path: '/funcionarios', component: Funcionarios, meta: { requiresAuth: true } },
+    { path: '/cadastro', component: () => import('./pages/Cadastro.vue'), meta: { requiresAuth: true } },
+    { path: '/admin', component: () => import('./pages/Admin.vue'), meta: { requiresAuth: true } },
+    { path: '/relatorios', component: () => import('./pages/Relatorios.vue'), meta: { requiresAuth: true } },
+    { path: '/dashboard', component: () => import('./pages/Dashboard.vue'), meta: { requiresAuth: true } },
+    { path: '/funcionarios', component: () => import('./pages/Funcionarios.vue'), meta: { requiresAuth: true } },
     // Histórico do funcionário (opcional - requer login de funcionário)
-    { path: '/meus-registros', component: MeusRegistros, meta: { requiresFuncSession: true } },
-    { path: '/login', component: Login, meta: { guest: true, bare: true } },
+    { path: '/meus-registros', component: () => import('./pages/MeusRegistros.vue'), meta: { requiresFuncSession: true } },
+    { path: '/login', component: () => import('./pages/Login.vue'), meta: { guest: true, bare: true } },
   ],
 })
 

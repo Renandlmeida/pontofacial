@@ -1,7 +1,6 @@
 <script setup>
 import { onMounted, computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { loadModels } from './face'
 import { USE_MOCK, seedDemoData } from './api'
 import { authUser, funcUser, funcLoggedIn, logout, logoutFuncionario } from './auth'
 import {
@@ -49,9 +48,8 @@ const handleLogout = () => {
   router.push('/')
 }
 
-// Aquece o cache dos modelos de IA em background ao abrir o app
+// No modo demo, garante dados iniciais na primeira abertura
 onMounted(() => {
-  loadModels().catch(() => {})
   if (USE_MOCK) seedDemoData()
 })
 </script>
