@@ -4,12 +4,12 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0f172a" />
+    <meta name="theme-color" content="#173D32" />
     <title>PontoFacial — Controle de Ponto Corporativo</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600&family=JetBrains+Mono:wght@500;600&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -21,8 +21,8 @@
         align-items: center;
         justify-content: center;
         gap: 24px;
-        background: radial-gradient(circle at 50% 35%, #172540 0%, #0b1120 75%);
-        color: #f8fafc;
+        background: radial-gradient(circle at 50% 30%, #1E4A3C 0%, #0E241C 78%);
+        color: #f3f6f3;
         font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
         z-index: 9999;
         transition: opacity 0.35s ease, visibility 0.35s ease;
@@ -34,9 +34,9 @@
         gap: 18px;
         padding: 36px 44px;
         border-radius: 16px;
-        background: rgba(15, 23, 42, 0.72);
-        border: 1px solid rgba(148, 163, 184, 0.16);
-        box-shadow: 0 24px 48px rgba(2, 6, 23, 0.55);
+        background: rgba(14, 36, 28, 0.72);
+        border: 1px solid rgba(134, 169, 149, 0.22);
+        box-shadow: 0 24px 48px rgba(10, 26, 20, 0.5);
       }
       #splash .splash-brand {
         display: flex;
@@ -44,10 +44,11 @@
         gap: 14px;
       }
       #splash .splash-title {
-        font-size: 20px;
-        font-weight: 700;
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 24px;
+        font-weight: 600;
         letter-spacing: -0.02em;
-        color: #f8fafc;
+        color: #f3f6f3;
         margin: 0;
       }
       #splash .splash-sub {
@@ -55,13 +56,13 @@
         font-weight: 500;
         letter-spacing: 0.06em;
         text-transform: uppercase;
-        color: #94a3b8;
+        color: #86A995;
         margin: 2px 0 0;
       }
       #splash .splash-track {
         width: 220px;
         height: 4px;
-        background: rgba(148, 163, 184, 0.18);
+        background: rgba(134, 169, 149, 0.16);
         border-radius: 999px;
         overflow: hidden;
       }
@@ -69,12 +70,12 @@
         width: 45%;
         height: 100%;
         border-radius: 999px;
-        background: linear-gradient(90deg, #3b82f6, #10b981);
+        background: linear-gradient(90deg, #86A995, #E9EFE9);
         animation: splashSlide 1.15s ease-in-out infinite;
       }
       #splash .splash-status {
         margin: 0;
-        color: #94a3b8;
+        color: #9FB3A7;
         font-size: 13px;
       }
       @keyframes splashSlide {
@@ -95,13 +96,13 @@
       <div class="splash-card">
         <div class="splash-brand">
           <svg width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-            <rect width="48" height="48" rx="12" fill="#0F172A" stroke="#334155" stroke-width="1.5" />
-            <path d="M12 17V13.5C12 12.6716 12.6716 12 13.5 12H17" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" />
-            <path d="M31 12H34.5C35.3284 12 36 12.6716 36 13.5V17" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" />
-            <path d="M12 31V34.5C12 35.3284 12.6716 36 13.5 36H17" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" />
-            <path d="M31 36H34.5C35.3284 36 36 35.3284 36 34.5V31" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" />
-            <circle cx="24" cy="21" r="4.5" stroke="#F8FAFC" stroke-width="2.2" />
-            <path d="M16.5 32C17.8 28.8 20.6 27 24 27C27.4 27 30.2 28.8 31.5 32" stroke="#10B981" stroke-width="2.4" stroke-linecap="round" />
+            <rect width="48" height="48" rx="12" fill="#0E241C" stroke="#86A995" stroke-width="1.5" />
+            <path d="M12 17V13.5C12 12.6716 12.6716 12 13.5 12H17" stroke="#86A995" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M31 12H34.5C35.3284 12 36 12.6716 36 13.5V17" stroke="#86A995" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M12 31V34.5C12 35.3284 12.6716 36 13.5 36H17" stroke="#86A995" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M31 36H34.5C35.3284 36 36 35.3284 36 34.5V31" stroke="#86A995" stroke-width="2.5" stroke-linecap="round" />
+            <circle cx="24" cy="21" r="4.5" stroke="#F3F6F3" stroke-width="2.2" />
+            <path d="M16.5 32C17.8 28.8 20.6 27 24 27C27.4 27 30.2 28.8 31.5 32" stroke="#86A995" stroke-width="2.4" stroke-linecap="round" />
           </svg>
           <div>
             <p class="splash-title">PontoFacial</p>
