@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, computed } from 'vue'
+import { onMounted, computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { loadModels } from './face'
 import { USE_MOCK } from './api'
@@ -15,6 +15,21 @@ import {
 } from './components/Icons'
 
 const route = useRoute()
+
+const themeStorageKey = 'pontofacial-theme'
+const darkMode = ref(localStorage.getItem(themeStorageKey) === 'dark')
+
+const applyTheme = () => {
+  document.documentElement.dataset.theme = darkMode.value ? 'dark' : 'light'
+  localStorage.setItem(themeStorageKey, darkMode.value ? 'dark' : 'light')
+}
+
+applyTheme()
+
+const toggleTheme = () => {
+  darkMode.value = !darkMode.value
+  applyTheme()
+}
 
 const isActive = (path, exact = false) =>
   exact ? route.path === path : route.path.startsWith(path)
@@ -40,7 +55,19 @@ onMounted(() => {
 </script>
 
 <template>
-  <router-view v-if="isBare" />
+  <div v-if="isBare" class="bare-screen">
+    <button
+      type="button"
+      class="theme-toggle auth-theme-toggle"
+      :aria-pressed="darkMode"
+      :aria-label="darkMode ? 'Ativar modo claro' : 'Ativar modo escuro'"
+      @click="toggleTheme"
+    >
+      <span class="theme-toggle-icon" aria-hidden="true">{{ darkMode ? '☀' : '☾' }}</span>
+      {{ darkMode ? 'Claro' : 'Escuro' }}
+    </button>
+    <router-view />
+  </div>
 
   <template v-else>
   <a class="skip-link" href="#conteudo-principal">Ir para o conteúdo principal</a>
@@ -121,6 +148,16 @@ onMounted(() => {
       </nav>
 
       <div class="topbar-meta">
+        <button
+          type="button"
+          class="theme-toggle"
+          :aria-pressed="darkMode"
+          :aria-label="darkMode ? 'Ativar modo claro' : 'Ativar modo escuro'"
+          @click="toggleTheme"
+        >
+          <span class="theme-toggle-icon" aria-hidden="true">{{ darkMode ? '☀' : '☾' }}</span>
+          {{ darkMode ? 'Claro' : 'Escuro' }}
+        </button>
         <span
           v-if="sessionUser"
           class="session-chip"

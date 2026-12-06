@@ -610,6 +610,42 @@ select {
   max-width: calc(100% - 28px);
 }
 
+/* Action buttons overlay on camera */
+.camera-actions-overlay {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  right: 16px;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: auto;
+}
+
+.camera-actions-overlay .kiosk-btn {
+  min-height: 64px;
+  padding: 12px 20px;
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  flex: 1;
+  max-width: 180px;
+}
+
+.camera-actions-overlay .kiosk-btn-title {
+  font-size: 16px;
+}
+
+.camera-actions-overlay .kiosk-btn-sub {
+  font-size: 10px;
+  opacity: 0.9;
+}
+
+.camera-actions-overlay .kiosk-btn-icon {
+  width: 36px;
+  height: 36px;
+}
+
 .camera-caption {
   display: inline-flex;
   align-items: center;

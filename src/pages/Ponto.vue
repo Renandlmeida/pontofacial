@@ -324,6 +324,48 @@ const frameState = computed(() =>
               }}
             </span>
           </template>
+
+          <template #actions>
+            <button
+              type="button"
+              class="kiosk-btn entrada"
+              :disabled="loading || livenessActive"
+              @click="handlePunch('entrada')"
+            >
+              <span class="kiosk-btn-left">
+                <span class="kiosk-btn-icon">
+                  <span v-if="loading && activeTipo === 'entrada'" class="spinner-sm" aria-hidden="true"></span>
+                  <IconLogin v-else :size="20" />
+                </span>
+                <span>
+                  <span class="kiosk-btn-title">
+                    {{ loading && activeTipo === 'entrada' ? 'Registrando…' : 'Entrada' }}
+                  </span>
+                  <span class="kiosk-btn-sub">Início de expediente</span>
+                </span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="kiosk-btn saida"
+              :disabled="loading || livenessActive"
+              @click="handlePunch('saida')"
+            >
+              <span class="kiosk-btn-left">
+                <span class="kiosk-btn-icon">
+                  <span v-if="loading && activeTipo === 'saida'" class="spinner-sm" aria-hidden="true"></span>
+                  <IconLogout v-else :size="20" />
+                </span>
+                <span>
+                  <span class="kiosk-btn-title">
+                    {{ loading && activeTipo === 'saida' ? 'Registrando…' : 'Saída' }}
+                  </span>
+                  <span class="kiosk-btn-sub">Intervalo ou fim do dia</span>
+                </span>
+              </span>
+            </button>
+          </template>
         </Camera>
 
         <div v-if="challenge && !challenge.failed" class="liveness-card" role="status" aria-live="assertive">
@@ -376,48 +418,6 @@ const frameState = computed(() =>
         <div class="console-header">
           <h2>Registrar Marcação</h2>
           <p>Toque na operação desejada para confirmar sua batida de ponto.</p>
-        </div>
-
-        <div class="kiosk-actions">
-          <button
-            type="button"
-            class="kiosk-btn entrada"
-            :disabled="loading || livenessActive"
-            @click="handlePunch('entrada')"
-          >
-            <span class="kiosk-btn-left">
-              <span class="kiosk-btn-icon">
-                <span v-if="loading && activeTipo === 'entrada'" class="spinner-sm" aria-hidden="true"></span>
-                <IconLogin v-else :size="24" />
-              </span>
-              <span>
-                <span class="kiosk-btn-title">
-                  {{ loading && activeTipo === 'entrada' ? 'Registrando Entrada…' : 'Entrada' }}
-                </span>
-                <span class="kiosk-btn-sub">Início de expediente ou retorno de intervalo</span>
-              </span>
-            </span>
-          </button>
-
-          <button
-            type="button"
-            class="kiosk-btn saida"
-            :disabled="loading || livenessActive"
-            @click="handlePunch('saida')"
-          >
-            <span class="kiosk-btn-left">
-              <span class="kiosk-btn-icon">
-                <span v-if="loading && activeTipo === 'saida'" class="spinner-sm" aria-hidden="true"></span>
-                <IconLogout v-else :size="24" />
-              </span>
-              <span>
-                <span class="kiosk-btn-title">
-                  {{ loading && activeTipo === 'saida' ? 'Registrando Saída…' : 'Saída' }}
-                </span>
-                <span class="kiosk-btn-sub">Pausa para intervalo ou encerramento do turno</span>
-              </span>
-            </span>
-          </button>
         </div>
 
         <div v-if="result" class="alert" :class="result.ok ? 'success' : 'error'" role="status" aria-live="polite">

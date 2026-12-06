@@ -150,6 +150,11 @@ defineExpose({
       </span>
     </div>
 
+    <!-- Action buttons overlay -->
+    <div v-if="camState === 'ready'" class="camera-actions-overlay">
+      <slot name="actions" />
+    </div>
+
     <!-- Connecting / Error Overlays -->
     <div v-if="camState === 'connecting' && !error" class="camera-overlay-msg">
       <div class="camera-overlay-icon loading">
