@@ -3,7 +3,7 @@ import { onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { loadModels } from './face'
 import { USE_MOCK } from './api'
-import { authUser, funcUser, anySession, logout, logoutFuncionario } from './auth'
+import { authUser, funcUser, funcLoggedIn, logout, logoutFuncionario } from './auth'
 import {
   BrandLogo,
   IconScanFace,
@@ -59,7 +59,7 @@ onMounted(() => {
 
       <nav class="topbar-nav" aria-label="Navegação principal">
         <router-link
-          v-if="anySession"
+          v-if="funcLoggedIn"
           to="/"
           class="topbar-link"
           :class="{ active: isActive('/', true) }"
@@ -110,7 +110,7 @@ onMounted(() => {
           </router-link>
         </template>
         <router-link
-          v-if="!anySession"
+          v-if="!funcLoggedIn && !isAdmin"
           to="/login"
           class="topbar-link"
           :class="{ active: isActive('/login') }"
