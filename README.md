@@ -11,6 +11,9 @@ npm run dev
 
 Acesse http://localhost:5173
 
+## CPFs válidos para teste
+- `529.982.247-25` (CPF válido, fictício)
+
 ## Configuração da API
 
 Crie um arquivo `.env` na raiz:
