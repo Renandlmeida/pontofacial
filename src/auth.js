@@ -1,19 +1,13 @@
 import { reactive } from 'vue'
-import { autenticarFuncionario, loginAdmin, USE_MOCK } from './api'
+import { autenticarFuncionario, loginAdmin } from './api'
 
 // Autenticação.
-// - Real: quando VITE_API_URL está definido, o login é feito via API Django
+// Real: quando VITE_API_URL está definido, o login é feito via API Django
 //   (JWT): POST /auth/admin e POST /auth/funcionario — ver api.js.
-// - Mock: sem VITE_API_URL, usa credenciais locais (demonstração).
 // Duas sessões independentes em sessionStorage — expiram ao fechar o navegador.
 
 const ADMIN_SESSION_KEY = 'pontofacial_admin_session'
 const FUNC_SESSION_KEY = 'pontofacial_func_session'
-
-const ADMIN_CREDENTIALS = {
-  email: 'superadmin@example.com',
-  senha: 'admin123',
-}
 
 export const ADMIN_PROFILE = {
   nome: 'Super Admin',
@@ -61,29 +55,10 @@ export function anySession() {
 // ---------- admin ----------
 
 export async function login(email, senha) {
-  if (!USE_MOCK) {
-    const usuario = await loginAdmin(email, senha)
-    const user = {
-      email: usuario.email || String(email).trim().toLowerCase(),
-      nome: usuario.nome || ADMIN_PROFILE.nome,
-      loginEm: new Date().toISOString(),
-    }
-    sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(user))
-    Object.assign(authUser, user)
-    return user
-  }
-
-  // Simula latência de rede enquanto não há backend
-  await new Promise((r) => setTimeout(r, 350))
-
-  const normalized = String(email || '').trim().toLowerCase()
-  if (normalized !== ADMIN_CREDENTIALS.email || senha !== ADMIN_CREDENTIALS.senha) {
-    throw new Error('E-mail ou senha inválidos. Verifique as credenciais e tente novamente.')
-  }
-
+  const usuario = await loginAdmin(email, senha)
   const user = {
-    email: ADMIN_CREDENTIALS.email,
-    nome: ADMIN_PROFILE.nome,
+    email: usuario.email || String(email).trim().toLowerCase(),
+    nome: usuario.nome || ADMIN_PROFILE.nome,
     loginEm: new Date().toISOString(),
   }
   sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(user))

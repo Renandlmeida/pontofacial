@@ -44,11 +44,6 @@ export function cpfValido(cpf) {
   return d === `${d.slice(0, 9)}${d1}${d2}`
 }
 
-// Código de uso único exibido ao administrador após o cadastro (mock local)
-export function gerarSenhaTemporaria(tamanho = 8) {
-  return crypto.randomUUID().replaceAll('-', '').slice(0, tamanho).toUpperCase()
-}
-
 // horasDia: carga diária esperada | entradaAte: limite de entrada em minutos (atraso)
 export const JORNADAS = [
   { value: 'clt_44', label: 'CLT — 44h semanais', horasDia: 8, entradaAte: 8 * 60 + 30 },

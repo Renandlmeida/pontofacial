@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { listEmployees, listPunchesRange, seedDemoData, USE_MOCK } from '../api'
+import { listEmployees, listPunchesRange } from '../api'
 import {
   getInitials,
   formatTimeBR,
@@ -41,7 +41,6 @@ const load = async () => {
   loading.value = true
   error.value = null
   try {
-    if (USE_MOCK) await seedDemoData()
     const data = await fetchData()
     employees.value = data.employees
     punches.value = data.punches

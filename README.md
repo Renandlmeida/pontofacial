@@ -19,8 +19,8 @@ Crie um arquivo `.env` na raiz:
 VITE_API_URL=http://localhost:3000/api
 ```
 
-Se `VITE_API_URL` ficar vazio, o app usa um **modo demonstração** (mock em `localStorage`),
-com matching facial feito no próprio navegador — útil para testar o front sem backend.
+Se `VITE_API_URL` ficar vazio, as chamadas usam caminhos relativos (útil com proxy), mas é
+necessário um backend disponível para autenticar e listar dados.
 
 ## Contrato da API esperado pelo front
 
@@ -48,7 +48,7 @@ CORS deve permitir a origem do front (ex.: `http://localhost:5173`).
 
 ## Estrutura
 
-- `src/api.js` — cliente da API + mock local
+- `src/api.js` — cliente da API do backend
 - `src/face.js` — wrapper do face-api.js (modelos em `public/models`)
 - `src/components/Camera.vue` — componente de câmera reutilizável
 - `src/pages/` — `Ponto.vue` (bater ponto), `Cadastro.vue`, `Admin.vue`

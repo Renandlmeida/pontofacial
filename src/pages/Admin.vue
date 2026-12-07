@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { logout, authUser } from '../auth'
-import { listEmployees, deleteEmployee, listPunches, seedDemoData, USE_MOCK } from '../api'
+import { listEmployees, deleteEmployee, listPunches } from '../api'
 import ConfirmModal from '../components/ConfirmModal.vue'
 import { getInitials, formatTimeBR, formatMethodLabel, isFacialMethod } from '../utils/format'
 import {
@@ -59,22 +59,6 @@ const handleRefresh = async () => {
     const { emps, punchList } = await fetchDashboard()
     employees.value = emps
     punches.value = punchList
-  } catch (err) {
-    error.value = err.message
-  } finally {
-    loading.value = false
-  }
-}
-
-const handleSeedDemo = async () => {
-  loading.value = true
-  error.value = null
-  try {
-    await seedDemoData({ force: true })
-    const { emps, punchList } = await fetchDashboard()
-    employees.value = emps
-    punches.value = punchList
-    feedback.value = 'Dados de demonstração carregados com sucesso.'
   } catch (err) {
     error.value = err.message
   } finally {
@@ -146,15 +130,6 @@ const handleLogout = () => {
         </p>
       </div>
       <div class="page-actions">
-        <button
-          v-if="USE_MOCK && employees.length === 0"
-          type="button"
-          class="btn btn-secondary"
-          :disabled="loading"
-          @click="handleSeedDemo"
-        >
-          Popular dados de exemplo
-        </button>
         <button type="button" class="btn btn-secondary" :disabled="loading" @click="handleRefresh">
           <IconRefresh :size="16" />
           {{ loading ? 'Atualizando…' : 'Atualizar' }}
@@ -353,7 +328,7 @@ const handleLogout = () => {
         <p class="empty-desc">
           {{
             employees.length === 0
-              ? 'Cadastre colaboradores manualmente ou carregue os dados de demonstração.'
+              ? 'Cadastre colaboradores manualmente para começar.'
               : 'Nenhum registro corresponde ao filtro informado.'
           }}
         </p>
@@ -362,9 +337,6 @@ const handleLogout = () => {
             <IconUserPlus :size="15" />
             Cadastrar profissional
           </router-link>
-          <button v-if="USE_MOCK" type="button" class="btn btn-secondary btn-sm" @click="handleSeedDemo">
-            Popular dados de exemplo
-          </button>
         </div>
       </div>
 

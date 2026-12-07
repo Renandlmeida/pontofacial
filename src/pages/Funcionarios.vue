@@ -7,7 +7,6 @@ import {
   deleteFuncionario,
   setFuncionarioAtivo,
   resetFuncionarioSenha,
-  USE_MOCK,
 } from '../api'
 import { JORNADAS, TIPOS_ACESSO, formatarCPF } from '../utils/cpf'
 import { getInitials, formatDateBR } from '../utils/format'

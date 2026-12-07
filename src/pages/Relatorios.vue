@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue'
-import { listPunchesRange, listEmployees, seedDemoData, USE_MOCK } from '../api'
+import { listPunchesRange, listEmployees } from '../api'
 import { jornadaMeta } from '../utils/cpf'
 import {
   getInitials,
@@ -145,21 +145,6 @@ const handleRefresh = async () => {
   }
 }
 
-const handleSeedDemo = async () => {
-  loading.value = true
-  error.value = null
-  try {
-    await seedDemoData()
-    const data = await fetchRange(de.value, ate.value)
-    punches.value = data.punches
-    employees.value = data.employees
-  } catch (err) {
-    error.value = err.message
-  } finally {
-    loading.value = false
-  }
-}
-
 const stats = computed(() => computeStats(punches.value, employees.value))
 
 const filteredStats = computed(() => {
@@ -222,15 +207,6 @@ const exportCsv = () => {
         </p>
       </div>
       <div class="page-actions">
-        <button
-          v-if="USE_MOCK && employees.length === 0"
-          type="button"
-          class="btn btn-secondary"
-          :disabled="loading"
-          @click="handleSeedDemo"
-        >
-          Popular dados de exemplo
-        </button>
         <button type="button" class="btn btn-secondary" :disabled="loading" @click="handleRefresh">
           <IconRefresh :size="16" />
           {{ loading ? 'Atualizando…' : 'Atualizar' }}

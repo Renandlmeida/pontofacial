@@ -1,7 +1,6 @@
 <script setup>
-import { onMounted, computed, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { USE_MOCK, seedDemoData } from './api'
 import { authUser, funcUser, funcLoggedIn, logout, logoutFuncionario } from './auth'
 import {
   IconScanFace,
@@ -80,11 +79,6 @@ const handleLogout = () => {
   else logoutFuncionario()
   router.push('/')
 }
-
-// No modo demo, garante dados iniciais na primeira abertura
-onMounted(() => {
-  if (USE_MOCK) seedDemoData()
-})
 </script>
 
 <template>
@@ -168,16 +162,9 @@ onMounted(() => {
             </button>
           </span>
 
-          <span
-            class="env-pill"
-            :title="
-              USE_MOCK
-                ? 'Modo demonstração ativo: registros armazenados localmente no navegador'
-                : 'Conectado ao servidor corporativo'
-            "
-          >
-            <span class="env-dot" :class="{ live: !USE_MOCK }" aria-hidden="true" />
-            <span class="env-pill-label">{{ USE_MOCK ? 'Modo Demo · Local' : 'Servidor Conectado' }}</span>
+          <span class="env-pill" title="Conectado ao servidor corporativo">
+            <span class="env-dot live" aria-hidden="true" />
+            <span class="env-pill-label">Servidor Conectado</span>
           </span>
         </div>
       </div>

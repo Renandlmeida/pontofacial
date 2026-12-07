@@ -69,4 +69,4 @@ Envie `Authorization: Bearer <access>` nos endpoints protegidos.
 
 ## Frontend
 
-Aponte `VITE_API_URL=http://localhost:8000/api` no `.env` do frontend para sair do modo mock. Os formatos de request/response foram desenhados para casar com `src/api.js`.
+Aponte `VITE_API_URL=http://localhost:8000/api` no `.env` do frontend. Os formatos de request/response foram desenhados para casar com `src/api.js`.
