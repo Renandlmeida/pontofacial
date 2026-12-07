@@ -249,7 +249,7 @@ const frameState = computed(() =>
               <router-link to="/admin" class="btn btn-secondary btn-sm"><IconDashboard :size="14" /> Painel admin</router-link>
             </template>
             <router-link v-else-if="isFunc" to="/meus-registros" class="btn btn-secondary btn-sm"><IconClock :size="14" /> Meus registros</router-link>
-            <button type="button" class="btn btn-secondary btn-sm" @click="handleLogout"><IconLogout :size="14" /> Sair</button>
+            <button type="button" class="btn btn-secondary btn-sm" @click="handleLogout"><IconLogin :size="14" /> Ir para login</button>
           </div>
           <div class="kiosk-message-stack">
             <div v-if="loading" class="alert info" role="status" aria-live="assertive">
@@ -302,20 +302,64 @@ const frameState = computed(() =>
 
 <style scoped>
 :global(.bare-screen:has(.terminal-showcase) .auth-theme-toggle) {
-  color: rgba(255, 255, 255, 0.85);
-  background: rgba(18, 16, 16, 0.65);
-  border-color: rgba(255, 255, 255, 0.16);
+  color: #141212;
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(20, 18, 18, 0.14);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
 
 :global(.bare-screen:has(.terminal-showcase) .auth-theme-toggle:hover) {
+  background: #ffffff;
+  border-color: rgba(20, 18, 18, 0.25);
+}
+
+:global(:root[data-theme='dark'] .bare-screen:has(.terminal-showcase) .auth-theme-toggle) {
+  color: rgba(255, 255, 255, 0.88);
+  background: rgba(18, 16, 16, 0.65);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+:global(:root[data-theme='dark'] .bare-screen:has(.terminal-showcase) .auth-theme-toggle:hover) {
   color: #ffffff;
-  background: rgba(28, 25, 25, 0.85);
-  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(28, 25, 25, 0.88);
+  border-color: rgba(255, 255, 255, 0.3);
 }
 
 .terminal-showcase {
+  --term-bg: #f4f5fa;
+  --term-bg-grad:
+    radial-gradient(circle at 82% 18%, rgba(240, 100, 42, 0.10), transparent 46%),
+    radial-gradient(circle at 14% 82%, rgba(66, 71, 105, 0.08), transparent 46%);
+  --term-card-bg: rgba(255, 255, 255, 0.92);
+  --term-card-border: rgba(20, 18, 18, 0.10);
+  --term-surface: rgba(20, 18, 18, 0.04);
+  --term-surface-hover: rgba(20, 18, 18, 0.08);
+  --term-border: rgba(20, 18, 18, 0.10);
+  --term-text: #141212;
+  --term-muted: rgba(20, 18, 18, 0.58);
+  --term-subtle: rgba(20, 18, 18, 0.44);
+  --term-shadow: 0 18px 46px rgba(17, 31, 46, 0.09);
+  --term-entrada-bg: #141212;
+  --term-entrada-hover: #272424;
+  --term-entrada-text: #ffffff;
+  --term-entrada-sub: rgba(255, 255, 255, 0.72);
+  --term-entrada-icon-bg: rgba(240, 100, 42, 0.22);
+  --term-entrada-icon: #fb923c;
+  --term-saida-bg: rgba(240, 100, 42, 0.10);
+  --term-saida-hover: rgba(240, 100, 42, 0.16);
+  --term-saida-border: rgba(240, 100, 42, 0.35);
+  --term-saida-text: #9a3412;
+  --term-saida-sub: rgba(154, 52, 18, 0.75);
+  --term-saida-icon-bg: rgba(240, 100, 42, 0.16);
+  --term-saida-icon: #ea580c;
+  --term-btn-dark-bg: #141212;
+  --term-btn-dark-hover: #272424;
+  --term-btn-dark-text: #ffffff;
+  --term-select-bg: #ffffff;
+  --term-ok-text: #15803d;
+  --term-err-text: #b91c1c;
+
   position: relative;
   min-height: 100vh;
   width: 100%;
@@ -323,12 +367,46 @@ const frameState = computed(() =>
   align-items: center;
   justify-content: center;
   padding: 28px 24px;
-  background-color: #100e0f;
-  background-image:
-    radial-gradient(circle at 82% 18%, rgba(240, 100, 42, 0.14), transparent 46%),
-    radial-gradient(circle at 14% 82%, rgba(66, 71, 105, 0.18), transparent 46%);
+  background-color: var(--term-bg);
+  background-image: var(--term-bg-grad);
   font-family: var(--font-sans);
   overflow-x: hidden;
+  transition: background-color 0.2s ease;
+}
+
+:global(:root[data-theme='dark']) .terminal-showcase {
+  --term-bg: #100e0f;
+  --term-bg-grad:
+    radial-gradient(circle at 82% 18%, rgba(240, 100, 42, 0.14), transparent 46%),
+    radial-gradient(circle at 14% 82%, rgba(66, 71, 105, 0.18), transparent 46%);
+  --term-card-bg: rgba(20, 18, 18, 0.90);
+  --term-card-border: rgba(255, 255, 255, 0.14);
+  --term-surface: rgba(255, 255, 255, 0.045);
+  --term-surface-hover: rgba(255, 255, 255, 0.09);
+  --term-border: rgba(255, 255, 255, 0.10);
+  --term-text: #ffffff;
+  --term-muted: rgba(255, 255, 255, 0.58);
+  --term-subtle: rgba(255, 255, 255, 0.42);
+  --term-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  --term-entrada-bg: #ffffff;
+  --term-entrada-hover: #f3f4f6;
+  --term-entrada-text: #141212;
+  --term-entrada-sub: rgba(20, 18, 18, 0.64);
+  --term-entrada-icon-bg: rgba(240, 100, 42, 0.12);
+  --term-entrada-icon: #f0642a;
+  --term-saida-bg: rgba(240, 100, 42, 0.16);
+  --term-saida-hover: rgba(240, 100, 42, 0.24);
+  --term-saida-border: rgba(240, 100, 42, 0.42);
+  --term-saida-text: #ffffff;
+  --term-saida-sub: rgba(255, 255, 255, 0.68);
+  --term-saida-icon-bg: rgba(240, 100, 42, 0.24);
+  --term-saida-icon: #fdba74;
+  --term-btn-dark-bg: #ffffff;
+  --term-btn-dark-hover: #f3f4f6;
+  --term-btn-dark-text: #141212;
+  --term-select-bg: #1a1818;
+  --term-ok-text: #6ee7b7;
+  --term-err-text: #fca5a5;
 }
 
 .terminal-showcase .kiosk-layout-two {
@@ -340,20 +418,21 @@ const frameState = computed(() =>
 }
 
 .terminal-showcase .kiosk-camera-section {
-  background: rgba(20, 18, 18, 0.88);
+  background: var(--term-card-bg);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--term-card-border);
   border-radius: 20px;
   padding: 16px;
   gap: 12px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
+  box-shadow: var(--term-shadow);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .terminal-showcase .camera-wrapper {
   min-height: 400px;
   border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--term-border);
   background: #0c0b0c;
 }
 
@@ -377,18 +456,18 @@ const frameState = computed(() =>
 }
 
 .terminal-showcase .camera-status-bar {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--term-surface);
+  border: 1px solid var(--term-border);
   border-radius: 12px;
   padding: 10px 14px;
-  color: rgba(255, 255, 255, 0.86);
+  color: var(--term-text);
   font-size: 13px;
 }
 
 .terminal-showcase .camera-status-pill {
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.65);
+  background: var(--term-surface);
+  border: 1px solid var(--term-border);
+  color: var(--term-muted);
   font-size: 11.5px;
   padding: 4px 10px;
 }
@@ -396,20 +475,21 @@ const frameState = computed(() =>
 .terminal-showcase .camera-status-pill.ready {
   background: rgba(79, 191, 139, 0.16);
   border-color: rgba(79, 191, 139, 0.42);
-  color: #6ee7b7;
+  color: var(--term-ok-text);
 }
 
 .terminal-showcase .kiosk-actions-section {
-  background: rgba(20, 18, 18, 0.92);
+  background: var(--term-card-bg);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid var(--term-card-border);
   border-radius: 20px;
   padding: 24px;
   gap: 16px;
-  color: #ffffff;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.48);
+  color: var(--term-text);
+  box-shadow: var(--term-shadow);
   overflow: visible;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .terminal-showcase .kiosk-greeting {
@@ -432,46 +512,46 @@ const frameState = computed(() =>
   font-weight: 600;
   line-height: 1.02;
   letter-spacing: -0.03em;
-  color: #ffffff;
+  color: var(--term-text);
   font-variant-numeric: tabular-nums;
 }
 
 .terminal-showcase .kiosk-date {
   margin: 2px 0 6px;
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.56);
+  color: var(--term-muted);
 }
 
 .terminal-showcase .status-pill {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.8);
+  background: var(--term-surface);
+  border-color: var(--term-border);
+  color: var(--term-text);
   font-size: 11.5px;
   padding: 5px 10px;
 }
 
 .terminal-showcase .status-pill.ok {
-  background: rgba(79, 191, 139, 0.14);
-  border-color: rgba(79, 191, 139, 0.35);
-  color: #6ee7b7;
+  background: rgba(47, 158, 107, 0.12);
+  border-color: rgba(47, 158, 107, 0.35);
+  color: var(--term-ok-text);
 }
 
 .terminal-showcase .status-pill.info {
-  background: rgba(240, 100, 42, 0.14);
+  background: rgba(240, 100, 42, 0.12);
   border-color: rgba(240, 100, 42, 0.35);
-  color: #fdba74;
+  color: #f0642a;
 }
 
 .terminal-showcase .status-pill.warn {
   background: rgba(245, 158, 11, 0.14);
   border-color: rgba(245, 158, 11, 0.35);
-  color: #fcd34d;
+  color: #d97706;
 }
 
 .terminal-showcase .status-pill.error {
   background: rgba(224, 104, 94, 0.14);
   border-color: rgba(224, 104, 94, 0.35);
-  color: #fca5a5;
+  color: var(--term-err-text);
 }
 
 .terminal-showcase .kiosk-admin-actions {
@@ -482,22 +562,21 @@ const frameState = computed(() =>
 }
 
 .terminal-showcase .kiosk-admin-actions .btn-secondary {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.88);
+  background: var(--term-surface);
+  border: 1px solid var(--term-border);
+  color: var(--term-text);
   min-height: 34px;
   font-size: 12px;
 }
 
 .terminal-showcase .kiosk-admin-actions .btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.24);
-  color: #ffffff;
+  background: var(--term-surface-hover);
+  border-color: rgba(240, 100, 42, 0.4);
 }
 
 .terminal-showcase .today-records {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: var(--term-surface);
+  border: 1px solid var(--term-border);
   border-radius: 12px;
   padding: 14px 16px;
 }
@@ -507,22 +586,22 @@ const frameState = computed(() =>
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.14em;
-  color: rgba(255, 255, 255, 0.45);
+  color: var(--term-subtle);
 }
 
 .terminal-showcase .today-records p {
   margin: 4px 0 0;
   font-size: 12.5px;
-  color: rgba(255, 255, 255, 0.62);
+  color: var(--term-muted);
 }
 
 .terminal-showcase .today-records .record-success {
-  color: #6ee7b7;
+  color: var(--term-ok-text);
   font-size: 14px;
 }
 
 .terminal-showcase .today-records .record-error {
-  color: #fca5a5;
+  color: var(--term-err-text);
   font-size: 14px;
 }
 
@@ -535,54 +614,54 @@ const frameState = computed(() =>
   padding: 14px;
   border-radius: 12px;
   border: 1px solid transparent;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
   transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
 .terminal-showcase .kiosk-btn.entrada {
-  background: #ffffff;
-  color: #141212;
+  background: var(--term-entrada-bg);
+  color: var(--term-entrada-text);
 }
 
 .terminal-showcase .kiosk-btn.entrada:hover:not(:disabled) {
-  background: #f3f4f6;
+  background: var(--term-entrada-hover);
   transform: translateY(-1px);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.36);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
 }
 
 .terminal-showcase .kiosk-btn.entrada .kiosk-btn-icon {
-  background: rgba(240, 100, 42, 0.12);
-  color: #f0642a;
+  background: var(--term-entrada-icon-bg);
+  color: var(--term-entrada-icon);
 }
 
 .terminal-showcase .kiosk-btn.entrada .kiosk-btn-sub {
-  color: rgba(20, 18, 18, 0.64);
+  color: var(--term-entrada-sub);
 }
 
 .terminal-showcase .kiosk-btn.saida {
-  background: rgba(240, 100, 42, 0.16);
-  border-color: rgba(240, 100, 42, 0.42);
-  color: #ffffff;
+  background: var(--term-saida-bg);
+  border-color: var(--term-saida-border);
+  color: var(--term-saida-text);
 }
 
 .terminal-showcase .kiosk-btn.saida:hover:not(:disabled) {
-  background: rgba(240, 100, 42, 0.24);
+  background: var(--term-saida-hover);
   border-color: rgba(240, 100, 42, 0.65);
   transform: translateY(-1px);
 }
 
 .terminal-showcase .kiosk-btn.saida .kiosk-btn-icon {
-  background: rgba(240, 100, 42, 0.24);
-  color: #fdba74;
+  background: var(--term-saida-icon-bg);
+  color: var(--term-saida-icon);
 }
 
 .terminal-showcase .kiosk-btn.saida .kiosk-btn-sub {
-  color: rgba(255, 255, 255, 0.68);
+  color: var(--term-saida-sub);
 }
 
 .terminal-showcase .kiosk-code-card {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: var(--term-surface);
+  border: 1px solid var(--term-border);
   border-radius: 14px;
   padding: 14px 16px;
 }
@@ -593,7 +672,7 @@ const frameState = computed(() =>
   gap: 6px;
   font-size: 12px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--term-muted);
   margin-bottom: 10px;
 }
 
@@ -607,20 +686,20 @@ const frameState = computed(() =>
 .terminal-showcase .code-select {
   height: 40px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.06);
-  color: #ffffff;
+  border: 1px solid var(--term-border);
+  background: var(--term-surface);
+  color: var(--term-text);
   font-size: 13px;
   padding: 0 12px;
 }
 
 .terminal-showcase .code-select option {
-  background: #1a1818;
-  color: #ffffff;
+  background: var(--term-select-bg);
+  color: var(--term-text);
 }
 
 .terminal-showcase .code-input::placeholder {
-  color: rgba(255, 255, 255, 0.38);
+  color: var(--term-subtle);
 }
 
 .terminal-showcase .code-input:focus,
@@ -633,8 +712,8 @@ const frameState = computed(() =>
 .terminal-showcase .kiosk-code-form .btn-dark {
   min-height: 40px;
   border-radius: 8px;
-  background: #ffffff;
-  color: #141212;
+  background: var(--term-btn-dark-bg);
+  color: var(--term-btn-dark-text);
   font-size: 12.5px;
   font-weight: 600;
   border: none;
@@ -642,7 +721,7 @@ const frameState = computed(() =>
 }
 
 .terminal-showcase .kiosk-code-form .btn-dark:hover:not(:disabled) {
-  background: #f3f4f6;
+  background: var(--term-btn-dark-hover);
 }
 
 .terminal-showcase .kiosk-code-form .btn-dark:disabled {

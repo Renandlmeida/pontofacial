@@ -241,20 +241,53 @@ const handleSubmit = async () => {
 
 <style scoped>
 :global(.bare-screen:has(.login-showcase) .auth-theme-toggle) {
-  color: rgba(255, 255, 255, 0.85);
-  background: rgba(18, 16, 16, 0.55);
-  border-color: rgba(255, 255, 255, 0.16);
+  color: #141212;
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(255, 255, 255, 0.6);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
 
 :global(.bare-screen:has(.login-showcase) .auth-theme-toggle:hover) {
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+:global(:root[data-theme='dark'] .bare-screen:has(.login-showcase) .auth-theme-toggle) {
+  color: rgba(255, 255, 255, 0.88);
+  background: rgba(18, 16, 16, 0.62);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+:global(:root[data-theme='dark'] .bare-screen:has(.login-showcase) .auth-theme-toggle:hover) {
   color: #ffffff;
-  background: rgba(28, 25, 25, 0.78);
-  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(28, 25, 25, 0.84);
+  border-color: rgba(255, 255, 255, 0.3);
 }
 
 .login-showcase {
+  --login-panel-bg: rgba(255, 255, 255, 0.90);
+  --login-panel-border: rgba(20, 18, 18, 0.08);
+  --login-card-border: rgba(255, 255, 255, 0.45);
+  --login-text: #141212;
+  --login-muted: rgba(20, 18, 18, 0.62);
+  --login-subtle: rgba(20, 18, 18, 0.45);
+  --login-surface: rgba(20, 18, 18, 0.045);
+  --login-surface-hover: rgba(20, 18, 18, 0.08);
+  --login-border: rgba(20, 18, 18, 0.11);
+  --login-tab-active: #ffffff;
+  --login-tab-shadow: 0 2px 6px rgba(20, 18, 18, 0.08);
+  --login-btn-bg: #141212;
+  --login-btn-text: #ffffff;
+  --login-btn-hover: #272424;
+  --login-spinner-track: rgba(255, 255, 255, 0.25);
+  --login-alert-error-bg: rgba(200, 85, 75, 0.12);
+  --login-alert-error-border: rgba(200, 85, 75, 0.35);
+  --login-alert-error-text: #b43c32;
+  --login-alert-info-bg: rgba(240, 100, 42, 0.12);
+  --login-alert-info-border: rgba(240, 100, 42, 0.32);
+  --login-alert-info-text: #b84414;
+
   position: relative;
   min-height: 100vh;
   width: 100%;
@@ -269,6 +302,30 @@ const handleSubmit = async () => {
   background-repeat: no-repeat;
   font-family: var(--font-sans);
   overflow: hidden;
+}
+
+:global(:root[data-theme='dark']) .login-showcase {
+  --login-panel-bg: rgba(20, 18, 18, 0.94);
+  --login-panel-border: rgba(255, 255, 255, 0.08);
+  --login-card-border: rgba(255, 255, 255, 0.2);
+  --login-text: #ffffff;
+  --login-muted: rgba(255, 255, 255, 0.54);
+  --login-subtle: rgba(255, 255, 255, 0.42);
+  --login-surface: rgba(255, 255, 255, 0.06);
+  --login-surface-hover: rgba(255, 255, 255, 0.1);
+  --login-border: rgba(255, 255, 255, 0.09);
+  --login-tab-active: rgba(255, 255, 255, 0.11);
+  --login-tab-shadow: none;
+  --login-btn-bg: #ffffff;
+  --login-btn-text: #141212;
+  --login-btn-hover: #f3f4f6;
+  --login-spinner-track: rgba(20, 18, 18, 0.25);
+  --login-alert-error-bg: rgba(224, 104, 94, 0.14);
+  --login-alert-error-border: rgba(224, 104, 94, 0.35);
+  --login-alert-error-text: #fca5a5;
+  --login-alert-info-bg: rgba(240, 100, 42, 0.14);
+  --login-alert-info-border: rgba(240, 100, 42, 0.34);
+  --login-alert-info-text: #fdba74;
 }
 
 .login-showcase::before {
@@ -289,14 +346,15 @@ const handleSubmit = async () => {
   grid-template-columns: minmax(360px, 428px) 1fr;
   border-radius: 22px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--login-card-border);
   box-shadow:
     0 32px 84px rgba(0, 0, 0, 0.58),
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: border-color 0.2s ease;
 }
 
 .login-panel {
-  background: rgba(20, 18, 18, 0.94);
+  background: var(--login-panel-bg);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   padding: 34px 38px 30px;
@@ -304,8 +362,9 @@ const handleSubmit = async () => {
   flex-direction: column;
   justify-content: space-between;
   gap: 24px;
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
-  color: #ffffff;
+  border-right: 1px solid var(--login-panel-border);
+  color: var(--login-text);
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 .login-brand {
@@ -326,7 +385,7 @@ const handleSubmit = async () => {
   font-size: 15.5px;
   font-weight: 700;
   letter-spacing: -0.025em;
-  color: #ffffff;
+  color: var(--login-text);
 }
 
 .login-brand-accent {
@@ -349,17 +408,17 @@ const handleSubmit = async () => {
   margin: 0;
   font-family: var(--font-sans);
   font-size: 24px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.025em;
-  color: #ffffff;
+  color: var(--login-text);
 }
 
 .login-subtitle {
   margin: 0;
   font-size: 12.5px;
   line-height: 1.48;
-  color: rgba(255, 255, 255, 0.52);
+  color: var(--login-muted);
 }
 
 .login-tabs {
@@ -368,8 +427,8 @@ const handleSubmit = async () => {
   gap: 4px;
   padding: 3px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--login-surface);
+  border: 1px solid var(--login-border);
 }
 
 .login-tab {
@@ -381,21 +440,22 @@ const handleSubmit = async () => {
   border: none;
   border-radius: 7px;
   background: transparent;
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--login-muted);
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.16s ease, color 0.16s ease;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .login-tab:hover {
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--login-text);
 }
 
 .login-tab.active {
-  background: rgba(255, 255, 255, 0.11);
-  color: #ffffff;
+  background: var(--login-tab-active);
+  color: var(--login-text);
   font-weight: 600;
+  box-shadow: var(--login-tab-shadow);
 }
 
 .login-alert {
@@ -406,15 +466,15 @@ const handleSubmit = async () => {
 }
 
 .login-alert.error {
-  background: rgba(224, 104, 94, 0.14);
-  border: 1px solid rgba(224, 104, 94, 0.35);
-  color: #fca5a5;
+  background: var(--login-alert-error-bg);
+  border: 1px solid var(--login-alert-error-border);
+  color: var(--login-alert-error-text);
 }
 
 .login-alert.info {
-  background: rgba(240, 100, 42, 0.14);
-  border: 1px solid rgba(240, 100, 42, 0.34);
-  color: #fdba74;
+  background: var(--login-alert-info-bg);
+  border: 1px solid var(--login-alert-info-border);
+  color: var(--login-alert-info-text);
 }
 
 .login-form {
@@ -444,21 +504,21 @@ const handleSubmit = async () => {
   height: 42px;
   padding: 0 14px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.06);
-  color: #ffffff;
+  border: 1px solid var(--login-border);
+  background: var(--login-surface);
+  color: var(--login-text);
   font-size: 13px;
   transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .login-input::placeholder {
-  color: rgba(255, 255, 255, 0.38);
+  color: var(--login-subtle);
 }
 
 .login-input:focus {
   outline: none;
-  border-color: rgba(240, 100, 42, 0.65);
-  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(240, 100, 42, 0.7);
+  background: var(--login-surface-hover);
   box-shadow: 0 0 0 3px rgba(240, 100, 42, 0.16);
 }
 
@@ -475,7 +535,7 @@ const handleSubmit = async () => {
   align-items: center;
   gap: 8px;
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.68);
+  color: var(--login-muted);
   cursor: pointer;
   user-select: none;
 }
@@ -486,8 +546,8 @@ const handleSubmit = async () => {
   width: 15px;
   height: 15px;
   border-radius: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--login-border);
+  background: var(--login-surface);
   cursor: pointer;
   display: grid;
   place-items: center;
@@ -513,7 +573,7 @@ const handleSubmit = async () => {
   border: none;
   background: none;
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.56);
+  color: var(--login-muted);
   cursor: pointer;
   transition: color 0.15s ease;
 }
@@ -527,8 +587,8 @@ const handleSubmit = async () => {
   height: 44px;
   border: none;
   border-radius: 10px;
-  background: #ffffff;
-  color: #141212;
+  background: var(--login-btn-bg);
+  color: var(--login-btn-text);
   font-size: 13.5px;
   font-weight: 600;
   display: inline-flex;
@@ -540,9 +600,9 @@ const handleSubmit = async () => {
 }
 
 .login-submit:hover:not(:disabled) {
-  background: #f3f4f6;
+  background: var(--login-btn-hover);
   transform: translateY(-1px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
 }
 
 .login-submit:active:not(:disabled) {
@@ -558,8 +618,8 @@ const handleSubmit = async () => {
   width: 15px;
   height: 15px;
   border-radius: 50%;
-  border: 2px solid rgba(20, 18, 18, 0.25);
-  border-top-color: #141212;
+  border: 2px solid var(--login-spinner-track);
+  border-top-color: var(--login-btn-text);
   animation: loginSpin 0.7s linear infinite;
 }
 
@@ -575,7 +635,7 @@ const handleSubmit = async () => {
   gap: 12px;
   margin-top: 2px;
   font-size: 11.5px;
-  color: rgba(255, 255, 255, 0.42);
+  color: var(--login-subtle);
 }
 
 .login-divider::before,
@@ -583,16 +643,16 @@ const handleSubmit = async () => {
   content: '';
   flex: 1;
   height: 1px;
-  background: rgba(255, 255, 255, 0.09);
+  background: var(--login-border);
 }
 
 .login-secondary-btn {
   width: 100%;
   height: 40px;
   border-radius: 9px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.04);
-  color: rgba(255, 255, 255, 0.86);
+  border: 1px solid var(--login-border);
+  background: var(--login-surface);
+  color: var(--login-text);
   font-size: 12.5px;
   font-weight: 500;
   text-decoration: none;
@@ -604,15 +664,14 @@ const handleSubmit = async () => {
 }
 
 .login-secondary-btn:hover {
-  background: rgba(255, 255, 255, 0.09);
-  border-color: rgba(255, 255, 255, 0.2);
-  color: #ffffff;
+  background: var(--login-surface-hover);
+  border-color: rgba(240, 100, 42, 0.45);
 }
 
 .login-footer {
   text-align: center;
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--login-muted);
 }
 
 .login-footer-link {
@@ -622,7 +681,7 @@ const handleSubmit = async () => {
   background: none;
   color: #f0642a;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
 }
 
