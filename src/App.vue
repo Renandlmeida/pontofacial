@@ -4,7 +4,6 @@ import { useRoute, useRouter } from 'vue-router'
 import { USE_MOCK, seedDemoData } from './api'
 import { authUser, funcUser, funcLoggedIn, logout, logoutFuncionario } from './auth'
 import {
-  BrandLogo,
   IconScanFace,
   IconUserPlus,
   IconUsers,
@@ -76,7 +75,7 @@ onMounted(() => {
     <div class="topbar-inner">
       <router-link to="/" class="brand" aria-label="PontoFacial — Bater ponto">
         <span class="brand-mark">
-          <BrandLogo :size="24" />
+          <img src="/logo.png" alt="PontoFacial Logo" width="40" height="40" />
         </span>
         <span class="brand-text">
           <span class="brand-name" translate="no">PontoFacial</span>

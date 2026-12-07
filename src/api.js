@@ -8,6 +8,42 @@ import { apenasDigitos, cpfValido, gerarSenhaTemporaria } from './utils/cpf'
 const BASE = import.meta.env.VITE_API_URL || ''
 export const USE_MOCK = !BASE || import.meta.env.VITE_MOCK === 'true'
 
+// ---------- tokens JWT ----------
+const LS_ACCESS = 'pontofacial_access_token'
+const LS_REFRESH = 'pontofacial_refresh_token'
+
+export function setTokens({ access, refresh }) {
+  if (access) localStorage.setItem(LS_ACCESS, access)
+  if (refresh) localStorage.setItem(LS_REFRESH, refresh)
+}
+
+export function clearTokens() {
+  localStorage.removeItem(LS_ACCESS)
+  localStorage.removeItem(LS_REFRESH)
+}
+
+function getAccessToken() {
+  return localStorage.getItem(LS_ACCESS)
+}
+
+async function refreshAccessToken() {
+  const refresh = localStorage.getItem(LS_REFRESH)
+  if (!refresh) return false
+  try {
+    const res = await fetch(`${BASE}/auth/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh }),
+    })
+    if (!res.ok) return false
+    const data = await res.json()
+    if (data.access) localStorage.setItem(LS_ACCESS, data.access)
+    return Boolean(data.access)
+  } catch {
+    return false
+  }
+}
+
 // ---------- helpers ----------
 
 const LS_KEY = 'sistema_ponto_mock'
@@ -84,14 +120,23 @@ function matchFaceMock(descriptor) {
 
 // ---------- API real ----------
 
-async function req(path, options = {}) {
+async function req(path, options = {}, retry = true) {
+  const token = getAccessToken()
   const res = await fetch(`${BASE}${path}`, {
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(options.headers || {}),
+    },
     ...options,
   })
+  // Token expirado: tenta renovar uma vez e repete a chamada
+  if (res.status === 401 && retry && (await refreshAccessToken())) {
+    return req(path, options, false)
+  }
   if (!res.ok) {
     const body = await res.json().catch(() => ({}))
-    throw new Error(body.message || body.error || `Erro ${res.status}`)
+    throw new Error(body.detail || body.message || body.error || `Erro ${res.status}`)
   }
   return res.json()
 }
@@ -100,7 +145,10 @@ async function req(path, options = {}) {
 
 export async function listEmployees() {
   if (USE_MOCK) return loadMock().employees
-  return req('/employees')
+  // Backend separa Funcionario (RH) de Employee (ponto); a listagem unificada
+  // usa /funcionarios, que tem todos os campos que as telas precisam
+  const list = await req('/funcionarios')
+  return list.map(mapFuncionarioApi)
 }
 
 export async function createEmployee({ nome, cargo, codigo, faceDescriptor }) {
@@ -122,7 +170,8 @@ export async function deleteEmployee(id) {
     saveMock(state)
     return
   }
-  return req(`/employees/${id}`, { method: 'DELETE' })
+  // A lista unificada vem de /funcionarios — exclui por lá
+  return req(`/funcionarios/${id}`, { method: 'DELETE' })
 }
 
 export async function punch({ tipo, codigo, faceDescriptor, liveness, localizacao }) {
@@ -152,7 +201,12 @@ export async function punch({ tipo, codigo, faceDescriptor, liveness, localizaca
     saveMock(state)
     return { funcionario: emp, registro: reg }
   }
-  return req('/punches', { method: 'POST', body: JSON.stringify({ tipo, codigo, faceDescriptor, liveness, localizacao }) })
+  const punch = await req('/punches', { method: 'POST', body: JSON.stringify({ tipo, codigo, faceDescriptor, liveness, localizacao }) })
+  // Backend retorna o Punch direto; normaliza para o formato { funcionario, registro }
+  return {
+    funcionario: { id: punch.funcionarioId, nome: punch.nome },
+    registro: punch,
+  }
 }
 
 export async function listPunches(data = today()) {
@@ -272,6 +326,42 @@ function findFuncionario(state, id) {
   return state.funcionarios.find((f) => f.id === id)
 }
 
+// ---------- conversão frontend (camelCase) <-> API Django (snake_case) ----------
+
+const API_TO_FRONT = {
+  data_admissao: 'dataAdmissao',
+  tipo_acesso: 'tipoAcesso',
+  criado_em: 'criadoEm',
+  entrada_ate: 'entradaAte',
+  face_descriptor: 'faceDescriptor',
+}
+
+const FRONT_TO_API = {
+  dataAdmissao: 'data_admissao',
+  tipoAcesso: 'tipo_acesso',
+  entradaAte: 'entrada_ate',
+  faceDescriptor: 'face_descriptor',
+}
+
+function mapFuncionarioApi(f) {
+  if (!f) return f
+  const out = { ...f }
+  for (const [snake, camel] of Object.entries(API_TO_FRONT)) {
+    if (out[camel] === undefined && out[snake] !== undefined) out[camel] = out[snake]
+    delete out[snake]
+  }
+  return normalizeFuncionario(out)
+}
+
+function toApiFuncionario(payload) {
+  const out = {}
+  for (const [k, v] of Object.entries(payload)) {
+    if (v === undefined) continue
+    out[FRONT_TO_API[k] || k] = v
+  }
+  return out
+}
+
 function assertCpfUnico(state, cpf, excludeId = null) {
   const digits = apenasDigitos(cpf)
   const dup = state.funcionarios.find((f) => f.cpf === digits && f.id !== excludeId)
@@ -323,7 +413,8 @@ export async function listFuncionarios({ busca = '', departamento = '', status =
   if (departamento) params.set('departamento', departamento)
   if (status) params.set('status', status)
   const qs = params.toString()
-  return req(`/funcionarios${qs ? `?${qs}` : ''}`)
+  const list = await req(`/funcionarios${qs ? `?${qs}` : ''}`)
+  return list.map(mapFuncionarioApi)
 }
 
 export async function createFuncionario(data) {
@@ -337,7 +428,7 @@ export async function createFuncionario(data) {
       id: uid(),
       senhaHash: `mock:${senhaTemporaria}`, // apenas para demo local; backend usará hash real
       codigo: payload.codigo || uid().slice(-4), // código para bater ponto
-      faceDescriptor: null,
+      faceDescriptor: payload.faceDescriptor || null,
     })
     state.employees.push(func)
     state.funcionarios = state.employees // mesma referência
@@ -347,7 +438,14 @@ export async function createFuncionario(data) {
       credencial: { cpf: func.cpf, senhaTemporaria },
     }
   }
-  return req('/funcionarios', { method: 'POST', body: JSON.stringify(data) })
+  const res = await req('/funcionarios', { method: 'POST', body: JSON.stringify(toApiFuncionario(data)) })
+  return {
+    funcionario: mapFuncionarioApi(res.funcionario),
+    credencial: {
+      cpf: res.credencial?.cpf || '',
+      senhaTemporaria: res.credencial?.senha_temporaria || res.credencial?.senhaTemporaria || '',
+    },
+  }
 }
 
 export async function updateFuncionario(id, data) {
@@ -361,7 +459,8 @@ export async function updateFuncionario(id, data) {
     saveMock(state)
     return normalizeFuncionario(func)
   }
-  return req(`/funcionarios/${id}`, { method: 'PATCH', body: JSON.stringify(payload) })
+  const res = await req(`/funcionarios/${id}`, { method: 'PATCH', body: JSON.stringify(toApiFuncionario(payload)) })
+  return mapFuncionarioApi(res)
 }
 
 export async function deleteFuncionario(id) {
@@ -391,7 +490,13 @@ export async function resetFuncionarioSenha(id) {
     saveMock(state)
     return { credencial: { cpf: func.cpf, senhaTemporaria } }
   }
-  return req(`/funcionarios/${id}/redefinir-senha`, { method: 'POST' })
+  const res = await req(`/funcionarios/${id}/redefinir-senha`, { method: 'POST' })
+  return {
+    credencial: {
+      cpf: res.cpf || '',
+      senhaTemporaria: res.senha_temporaria || res.senhaTemporaria || '',
+    },
+  }
 }
 
 // ---------- autenticação de funcionário ----------
@@ -417,8 +522,29 @@ export async function autenticarFuncionario(cpf, senha) {
     const f = normalizeFuncionario(func)
     return { id: f.id, nome: f.nome, cargo: f.cargo, departamento: f.departamento, cpf: f.cpf, tipoAcesso: f.tipoAcesso }
   }
-  return req('/auth/funcionario', {
+  const res = await req('/auth/funcionario', {
     method: 'POST',
     body: JSON.stringify({ cpf: digits, senha }),
   })
+  setTokens(res)
+  return {
+    id: res.id,
+    nome: res.nome,
+    cargo: res.cargo,
+    departamento: res.departamento,
+    cpf: res.cpf,
+    tipoAcesso: res.tipoAcesso,
+  }
+}
+
+// ---------- autenticação admin ----------
+// POST /auth/admin { email, senha } -> { access, refresh, usuario }
+
+export async function loginAdmin(email, senha) {
+  const res = await req('/auth/admin', {
+    method: 'POST',
+    body: JSON.stringify({ email: String(email || '').trim(), senha }),
+  })
+  setTokens(res)
+  return res.usuario || { email, nome: null }
 }
