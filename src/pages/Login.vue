@@ -3,7 +3,7 @@ import { ref, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { login, loginFuncionario } from '../auth'
 import { formatarCPF, cpfValido } from '../utils/cpf'
-import { IconLogin, IconShieldCheck, IconUsers } from '../components/Icons'
+import { IconScanFace, IconShieldCheck, IconUsers } from '../components/Icons'
 
 const router = useRouter()
 const route = useRoute()
@@ -14,15 +14,16 @@ const adminForm = ref({ email: '', senha: '' })
 const funcForm = ref({ cpf: '', senha: '' })
 const loading = ref(false)
 const error = ref(null)
+const forgotHint = ref(false)
 const rememberMe = ref(false)
-const isDark = ref(document.documentElement.getAttribute('data-theme') === 'dark')
-
-const toggleTheme = () => {
-  isDark.value = !isDark.value
-  document.documentElement.setAttribute('data-theme', isDark.value ? 'dark' : 'light')
-}
 
 const isAdmin = computed(() => tab.value === 'admin')
+
+const switchTab = (next) => {
+  tab.value = next
+  error.value = null
+  forgotHint.value = false
+}
 
 const safeRedirect = () => {
   const r = route.query.redirect
@@ -45,6 +46,7 @@ const onCpfInput = (e) => {
 
 const handleSubmit = async () => {
   error.value = null
+  forgotHint.value = false
   loading.value = true
   try {
     if (isAdmin.value) {
@@ -75,352 +77,591 @@ const handleSubmit = async () => {
 </script>
 
 <template>
-  <div class="auth-screen">
-    <button type="button" class="auth-theme-toggle" @click="toggleTheme">
-      <span class="theme-toggle-icon">{{ isDark ? '☾' : '☀' }}</span>
-      <span>{{ isDark ? 'Escuro' : 'Claro' }}</span>
-    </button>
-
-    <div class="auth-card">
-      <div class="auth-left">
-        <div class="auth-brand">
-          <span class="brand-mark">
-            <img src="/logo.png" alt="PontoFacial Logo" width="48" height="48" />
+  <div class="login-showcase">
+    <div class="login-card">
+      <div class="login-panel">
+        <header class="login-brand" aria-label="PontoFacial">
+          <svg class="login-brand-icon" width="24" height="24" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M10 17V12.5C10 11.1193 11.1193 10 12.5 10H17" stroke="#F0642A" stroke-width="3.6" stroke-linecap="round" />
+            <path d="M31 10H35.5C36.8807 10 38 11.1193 38 12.5V17" stroke="#F0642A" stroke-width="3.6" stroke-linecap="round" />
+            <path d="M10 31V35.5C10 36.8807 11.1193 38 12.5 38H17" stroke="#F0642A" stroke-width="3.6" stroke-linecap="round" />
+            <path d="M31 38H35.5C36.8807 38 38 36.8807 38 35.5V31" stroke="#F0642A" stroke-width="3.6" stroke-linecap="round" />
+            <circle cx="24" cy="21" r="4.5" stroke="#FFFFFF" stroke-width="2.8" />
+            <path d="M16.5 32.5C17.9 29.2 20.7 27.4 24 27.4C27.3 27.4 30.1 29.2 31.5 32.5" stroke="#F0642A" stroke-width="2.8" stroke-linecap="round" />
+          </svg>
+          <span class="login-brand-text" translate="no">
+            Ponto<span class="login-brand-accent">Facial</span>
           </span>
-        </div>
+        </header>
 
-        <div class="auth-intro">
-          <h1>Bem-vindo de volta.</h1>
-          <p>Escolha como você quer entrar.</p>
-        </div>
-
-        <div class="auth-tabs" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            :aria-selected="isAdmin"
-            class="auth-tab"
-            :class="{ active: isAdmin }"
-            @click="tab = 'admin'; error = null"
-          >
-            <IconShieldCheck :size="15" />
-            Administrador
-          </button>
-          <button
-            type="button"
-            role="tab"
-            :aria-selected="!isAdmin"
-            class="auth-tab"
-            :class="{ active: !isAdmin }"
-            @click="tab = 'funcionario'; error = null"
-          >
-            <IconUsers :size="15" />
-            Funcionário
-          </button>
-        </div>
-
-        <div v-if="error" class="alert error" role="alert">
-          <div class="alert-body">
-            <span>{{ error }}</span>
+        <div class="login-body">
+          <div class="login-intro">
+            <h1 class="login-title">Entrar</h1>
+            <p class="login-subtitle">
+              {{
+                isAdmin
+                  ? 'Acesse o painel administrativo para gerenciar equipe e relatórios.'
+                  : 'Entre com seu CPF e senha temporária para acessar seu ponto.'
+              }}
+            </p>
           </div>
+
+          <div class="login-tabs" role="tablist" aria-label="Tipo de acesso">
+            <button
+              type="button"
+              role="tab"
+              :aria-selected="!isAdmin"
+              class="login-tab"
+              :class="{ active: !isAdmin }"
+              @click="switchTab('funcionario')"
+            >
+              <IconUsers :size="14" />
+              Funcionário
+            </button>
+            <button
+              type="button"
+              role="tab"
+              :aria-selected="isAdmin"
+              class="login-tab"
+              :class="{ active: isAdmin }"
+              @click="switchTab('admin')"
+            >
+              <IconShieldCheck :size="14" />
+              Administrador
+            </button>
+          </div>
+
+          <div v-if="error" class="login-alert error" role="alert">
+            {{ error }}
+          </div>
+
+          <div v-if="forgotHint" class="login-alert info" role="status">
+            {{
+              isAdmin
+                ? 'Contate o responsável pelo sistema para redefinir a senha administrativa.'
+                : 'Solicite uma nova senha temporária ao administrador no painel da equipe.'
+            }}
+          </div>
+
+          <form class="login-form" novalidate @submit.prevent="handleSubmit">
+            <template v-if="isAdmin">
+              <div class="login-field">
+                <label class="sr-only" for="login-email">E-mail</label>
+                <input
+                  id="login-email"
+                  v-model="adminForm.email"
+                  type="email"
+                  class="login-input"
+                  placeholder="E-mail corporativo"
+                  autocomplete="username"
+                />
+              </div>
+              <div class="login-field">
+                <label class="sr-only" for="login-senha">Senha</label>
+                <input
+                  id="login-senha"
+                  v-model="adminForm.senha"
+                  type="password"
+                  class="login-input"
+                  placeholder="Sua senha"
+                  autocomplete="current-password"
+                />
+              </div>
+            </template>
+
+            <template v-else>
+              <div class="login-field">
+                <label class="sr-only" for="login-cpf">CPF</label>
+                <input
+                  id="login-cpf"
+                  :value="funcForm.cpf"
+                  class="login-input mono"
+                  placeholder="CPF (000.000.000-00)"
+                  inputmode="numeric"
+                  autocomplete="username"
+                  @input="onCpfInput"
+                />
+              </div>
+              <div class="login-field">
+                <label class="sr-only" for="login-func-senha">Senha</label>
+                <input
+                  id="login-func-senha"
+                  v-model="funcForm.senha"
+                  type="password"
+                  class="login-input"
+                  placeholder="Senha temporária"
+                  autocomplete="current-password"
+                />
+              </div>
+            </template>
+
+            <div class="login-meta">
+              <label class="login-remember">
+                <input v-model="rememberMe" type="checkbox" class="login-checkbox" />
+                <span>Lembrar-me</span>
+              </label>
+              <button
+                type="button"
+                class="login-forgot"
+                @click="forgotHint = !forgotHint"
+              >
+                Esqueci minha senha
+              </button>
+            </div>
+
+            <button type="submit" class="login-submit" :disabled="loading">
+              <span v-if="loading" class="login-spinner" aria-hidden="true"></span>
+              <span>{{ loading ? 'Autenticando…' : 'Acessar Conta' }}</span>
+            </button>
+          </form>
+
+          <div class="login-divider">
+            <span>ou acesso rápido</span>
+          </div>
+
+          <router-link to="/ponto" class="login-secondary-btn">
+            <IconScanFace :size="16" />
+            <span>Terminal de Ponto</span>
+          </router-link>
         </div>
 
-        <form class="auth-form" novalidate @submit.prevent="handleSubmit">
+        <footer class="login-footer">
           <template v-if="isAdmin">
-            <div class="field">
-              <label class="field-label" for="login-email">E-mail</label>
-              <input
-                id="login-email"
-                v-model="adminForm.email"
-                type="email"
-                class="input"
-                placeholder="seu@email.com"
-                autocomplete="username"
-              />
-            </div>
-            <div class="field">
-              <label class="field-label" for="login-senha">Senha</label>
-              <input
-                id="login-senha"
-                v-model="adminForm.senha"
-                type="password"
-                class="input"
-                placeholder="••••••••"
-                autocomplete="current-password"
-              />
-            </div>
+            É colaborador?
+            <button type="button" class="login-footer-link" @click="switchTab('funcionario')">
+              Entrar com CPF
+            </button>
           </template>
           <template v-else>
-            <div class="field">
-              <label class="field-label" for="login-cpf">CPF</label>
-              <input
-                id="login-cpf"
-                :value="funcForm.cpf"
-                class="input mono"
-                placeholder="000.000.000-00"
-                inputmode="numeric"
-                autocomplete="username"
-                @input="onCpfInput"
-              />
-            </div>
-            <div class="field">
-              <label class="field-label" for="login-func-senha">Senha</label>
-              <input
-                id="login-func-senha"
-                v-model="funcForm.senha"
-                type="password"
-                class="input"
-                placeholder="Senha temporária"
-                autocomplete="current-password"
-              />
-              <span class="input-hint">Use o CPF e a senha temporária gerada pelo administrador no cadastro.</span>
-            </div>
+            É administrador?
+            <button type="button" class="login-footer-link" @click="switchTab('admin')">
+              Entrar como Admin
+            </button>
           </template>
-
-          <div class="auth-actions">
-            <label class="checkbox-label">
-              <input type="checkbox" v-model="rememberMe" />
-              <span>Lembrar-me</span>
-            </label>
-            <a href="#" class="forgot-link">Esqueci minha senha</a>
-          </div>
-
-          <button type="submit" class="btn btn-primary btn-lg btn-full" :disabled="loading">
-            <span v-if="loading" class="spinner-sm" aria-hidden="true"></span>
-            <IconLogin v-else :size="18" />
-            {{ loading ? 'Autenticando…' : 'Entrar' }}
-          </button>
-        </form>
-
-        <router-link to="/ponto" class="auth-back">← Ir para o terminal de ponto</router-link>
+        </footer>
       </div>
 
-      <div class="auth-right">
-        <div class="logo-large">
-          <img src="/logo.png" alt="PontoFacial Logo" />
-        </div>
-        <div class="auth-visual-text">
-          <h2 class="auth-visual-title">PONTO FACIAL</h2>
-          <p class="auth-visual-sub">Seu ponto com um olhar.</p>
-          <p class="auth-visual-desc">
-            Reconhecimento facial seguro e rápido. Identifique-se com um simples olhar e registre seu ponto em segundos.
-          </p>
-        </div>
-      </div>
+      <div class="login-visual" aria-hidden="true"></div>
     </div>
   </div>
 </template>
 
 <style scoped>
-.auth-screen {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+:global(.bare-screen:has(.login-showcase) .auth-theme-toggle) {
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(18, 16, 16, 0.55);
+  border-color: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+:global(.bare-screen:has(.login-showcase) .auth-theme-toggle:hover) {
+  color: #ffffff;
+  background: rgba(28, 25, 25, 0.78);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.login-showcase {
+  position: relative;
   min-height: 100vh;
-  padding: 24px;
-  background: linear-gradient(135deg, var(--navy) 0%, var(--purple-900) 45%, var(--purple-700) 100%);
-}
-
-.auth-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(360px, 0.9fr);
-  gap: 0;
-  max-width: 960px;
   width: 100%;
-  background: var(--purple-900);
-  border-radius: 24px;
-  box-shadow: 0 32px 64px rgba(0, 0, 0, 0.4);
-  overflow: hidden;
-}
-
-.auth-left {
-  padding: 48px 40px;
   display: flex;
-  flex-direction: column;
-  gap: 24px;
-  color: var(--nav-text-active);
-}
-
-.auth-left .auth-intro h1,
-.auth-left .field-label,
-.auth-left .auth-tab,
-.auth-left .checkbox-label,
-.auth-left .input-hint,
-.auth-left .auth-back {
-  color: var(--nav-text-active);
-}
-
-.auth-left .auth-intro p {
-  color: var(--nav-text);
-}
-
-.auth-left .input {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.15);
-  color: var(--nav-text-active);
-}
-
-.auth-left .input::placeholder {
-  color: rgba(199, 203, 224, 0.55);
-}
-
-.auth-left .input:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
-}
-
-.auth-left .auth-tabs {
-  border-color: rgba(255, 255, 255, 0.15);
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.auth-left .auth-tab {
-  color: var(--nav-text);
-}
-
-.auth-left .auth-tab.active {
-  color: var(--white);
-  background: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 1px 3px rgba(0,0,0,.1);
-}
-
-.auth-left .forgot-link {
-  color: var(--accent);
-}
-
-.auth-brand .brand-mark {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-}
-
-.auth-brand .brand-mark img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.auth-right {
-  background: linear-gradient(135deg, var(--purple-700) 0%, var(--purple-400) 100%);
-  display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 48px;
-  gap: 40px;
-}
-
-.auth-right .logo-large {
-  width: 160px;
-  height: 160px;
-  border-radius: 32px;
+  padding: 28px 24px;
+  background-color: #100e0f;
+  background-image: url('/login-bg.jpg');
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  font-family: var(--font-sans);
   overflow: hidden;
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.4);
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
-.auth-right .logo-large img {
+.login-showcase::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 65% 48%, transparent 28%, rgba(8, 7, 8, 0.42) 100%);
+  pointer-events: none;
+}
+
+.login-card {
+  position: relative;
+  z-index: 1;
   width: 100%;
-  height: 100%;
-  object-fit: contain;
+  max-width: 980px;
+  min-height: 580px;
+  display: grid;
+  grid-template-columns: minmax(360px, 428px) 1fr;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow:
+    0 32px 84px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
-.auth-graphic {
+.login-panel {
+  background: rgba(20, 18, 18, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  padding: 34px 38px 30px;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.login-brand {
+  display: inline-flex;
   align-items: center;
-  gap: 32px;
-  text-align: center;
+  gap: 9px;
 }
 
-.face-graphic {
-  color: rgba(255, 255, 255, 0.6);
+.login-brand-icon {
+  flex-shrink: 0;
 }
 
-.auth-visual-title {
+.login-brand-text {
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+}
+
+.login-brand-accent {
+  color: #f0642a;
+}
+
+.login-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.login-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.login-title {
   margin: 0;
-  font-family: var(--font-serif);
-  font-size: 28px;
+  font-family: var(--font-sans);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+}
+
+.login-subtitle {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: rgba(255, 255, 255, 0.52);
+}
+
+.login-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.login-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.login-tab:hover {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.login-tab.active {
+  background: rgba(255, 255, 255, 0.11);
+  color: #ffffff;
   font-weight: 600;
-  color: var(--white);
-  letter-spacing: -0.02em;
 }
 
-.auth-visual-sub {
-  margin: 8px 0 0;
-  font-size: 16px;
-  color: rgba(255, 255, 255, 0.8);
+.login-alert {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.45;
 }
 
-.auth-visual-desc {
-  margin: 16px 0 0;
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.6);
-  line-height: 1.6;
-  max-width: 280px;
+.login-alert.error {
+  background: rgba(224, 104, 94, 0.14);
+  border: 1px solid rgba(224, 104, 94, 0.35);
+  color: #fca5a5;
 }
 
-.auth-actions {
+.login-alert.info {
+  background: rgba(240, 100, 42, 0.14);
+  border: 1px solid rgba(240, 100, 42, 0.34);
+  color: #fdba74;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.login-field {
+  width: 100%;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.login-input {
+  width: 100%;
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-size: 13px;
+  transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.login-input::placeholder {
+  color: rgba(255, 255, 255, 0.38);
+}
+
+.login-input:focus {
+  outline: none;
+  border-color: rgba(240, 100, 42, 0.65);
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 0 0 3px rgba(240, 100, 42, 0.16);
+}
+
+.login-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 12px;
+  gap: 12px;
+  margin: 4px 0 6px;
 }
 
-.checkbox-label {
-  display: flex;
+.login-remember {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
-  color: var(--text-secondary);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.68);
   cursor: pointer;
+  user-select: none;
 }
 
-.checkbox-label input {
-  width: 16px;
-  height: 16px;
+.login-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
   cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
 }
 
-.forgot-link {
-  font-size: 13px;
-  color: var(--accent);
+.login-checkbox:checked {
+  background: #f0642a;
+  border-color: #f0642a;
+}
+
+.login-checkbox:checked::after {
+  content: '';
+  width: 4px;
+  height: 8px;
+  border: solid #ffffff;
+  border-width: 0 1.8px 1.8px 0;
+  transform: rotate(45deg) translate(-0.5px, -0.5px);
+}
+
+.login-forgot {
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.56);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.login-forgot:hover {
+  color: #f0642a;
+}
+
+.login-submit {
+  width: 100%;
+  height: 44px;
+  border: none;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #141212;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+}
+
+.login-submit:hover:not(:disabled) {
+  background: #f3f4f6;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.login-submit:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.login-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.login-spinner {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid rgba(20, 18, 18, 0.25);
+  border-top-color: #141212;
+  animation: loginSpin 0.7s linear infinite;
+}
+
+@keyframes loginSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.login-divider::before,
+.login-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.login-secondary-btn {
+  width: 100%;
+  height: 40px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 12.5px;
+  font-weight: 500;
   text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 
-.forgot-link:hover {
+.login-secondary-btn:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.login-footer {
+  text-align: center;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.login-footer-link {
+  padding: 0;
+  margin-left: 4px;
+  border: none;
+  background: none;
+  color: #f0642a;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.login-footer-link:hover {
   text-decoration: underline;
 }
 
-.auth-form {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+.login-visual {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.01) 100%);
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.04);
 }
 
-.auth-theme-toggle {
-  position: fixed;
-  top: 24px;
-  right: 24px;
-  z-index: 10;
-}
-
-@media (max-width: 768px) {
-  .auth-card {
+@media (max-width: 820px) {
+  .login-card {
     grid-template-columns: 1fr;
-    max-width: 480px;
+    max-width: 440px;
+    min-height: auto;
   }
 
-  .auth-right {
+  .login-panel {
+    border-right: none;
+    padding: 32px 26px 26px;
+  }
+
+  .login-visual {
     display: none;
   }
+}
 
-  .auth-left {
-    padding: 32px 24px;
+@media (max-width: 480px) {
+  .login-showcase {
+    padding: 20px 16px;
+  }
+
+  .login-panel {
+    padding: 28px 20px 24px;
   }
 }
 </style>
