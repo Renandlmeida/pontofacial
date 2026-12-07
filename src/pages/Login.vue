@@ -304,7 +304,7 @@ const handleSubmit = async () => {
   overflow: hidden;
 }
 
-:global(:root[data-theme='dark']) .login-showcase {
+:global(:root[data-theme='dark'] .login-showcase) {
   --login-panel-bg: rgba(20, 18, 18, 0.94);
   --login-panel-border: rgba(255, 255, 255, 0.08);
   --login-card-border: rgba(255, 255, 255, 0.2);

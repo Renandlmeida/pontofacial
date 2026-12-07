@@ -374,7 +374,7 @@ const frameState = computed(() =>
   transition: background-color 0.2s ease;
 }
 
-:global(:root[data-theme='dark']) .terminal-showcase {
+:global(:root[data-theme='dark'] .terminal-showcase) {
   --term-bg: #100e0f;
   --term-bg-grad:
     radial-gradient(circle at 82% 18%, rgba(240, 100, 42, 0.14), transparent 46%),
