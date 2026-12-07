@@ -231,7 +231,7 @@ select {
   border-radius: 999px;
   font-size: 12px;
   font-weight: 500;
-  color: #E8F0EB;
+  color: #F0EBF8;
   background: rgba(255, 255, 255, 0.1);
   border: 1px solid rgba(255, 255, 255, 0.15);
   white-space: nowrap;
@@ -1111,7 +1111,7 @@ select {
 
 .btn-primary:hover:not(:disabled) {
   background: var(--accent-hover);
-  box-shadow: 0 4px 0 #0E2B22, 0 8px 20px rgba(23, 61, 50, 0.2);
+  box-shadow: 0 4px 0 #B85A35, 0 8px 20px rgba(255, 127, 77, 0.2);
   transform: translateY(-1px);
 }
 
