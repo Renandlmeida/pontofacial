@@ -81,14 +81,7 @@ const handleSubmit = async () => {
     <div class="login-card">
       <div class="login-panel">
         <header class="login-brand" aria-label="PontoFacial">
-          <svg class="login-brand-icon" width="24" height="24" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-            <path d="M10 17V12.5C10 11.1193 11.1193 10 12.5 10H17" stroke="#F0642A" stroke-width="3.6" stroke-linecap="round" />
-            <path d="M31 10H35.5C36.8807 10 38 11.1193 38 12.5V17" stroke="#F0642A" stroke-width="3.6" stroke-linecap="round" />
-            <path d="M10 31V35.5C10 36.8807 11.1193 38 12.5 38H17" stroke="#F0642A" stroke-width="3.6" stroke-linecap="round" />
-            <path d="M31 38H35.5C36.8807 38 38 36.8807 38 35.5V31" stroke="#F0642A" stroke-width="3.6" stroke-linecap="round" />
-            <circle cx="24" cy="21" r="4.5" stroke="#FFFFFF" stroke-width="2.8" />
-            <path d="M16.5 32.5C17.9 29.2 20.7 27.4 24 27.4C27.3 27.4 30.1 29.2 31.5 32.5" stroke="#F0642A" stroke-width="2.8" stroke-linecap="round" />
-          </svg>
+          <img src="/logo.png" alt="PontoFacial" class="login-brand-logo" width="28" height="28" />
           <span class="login-brand-text" translate="no">
             Ponto<span class="login-brand-accent">Facial</span>
           </span>
@@ -321,7 +314,11 @@ const handleSubmit = async () => {
   gap: 9px;
 }
 
-.login-brand-icon {
+.login-brand-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  object-fit: cover;
   flex-shrink: 0;
 }
 

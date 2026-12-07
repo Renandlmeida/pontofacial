@@ -176,7 +176,7 @@ const frameState = computed(() =>
 </script>
 
 <template>
-  <div class="page-shell kiosk-page-shell">
+  <div class="page-shell kiosk-page-shell terminal-showcase">
     <div class="kiosk-layout-two">
       <!-- Coluna esquerda: Câmera -->
       <section class="kiosk-camera-section" aria-label="Estação biométrica de câmera">
@@ -203,7 +203,7 @@ const frameState = computed(() =>
             </template>
           </Camera>
           <div v-if="!faceDetected && camStatus === 'ready'" class="camera-overlay-message">
-            <IconAlertCircle :size="32" />
+            <IconAlertCircle :size="18" />
             <span>Profissional não identificado</span>
           </div>
         </div>
@@ -285,3 +285,367 @@ const frameState = computed(() =>
     </div>
   </div>
 </template>
+
+<style scoped>
+.terminal-showcase {
+  position: relative;
+  min-height: calc(100dvh - 24px);
+  height: auto;
+  padding: 22px;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background-color: #100e0f;
+  background-image:
+    linear-gradient(135deg, rgba(14, 12, 13, 0.78) 0%, rgba(18, 14, 15, 0.68) 100%),
+    url('/login-bg.jpg');
+  background-size: cover;
+  background-position: center center;
+  box-shadow:
+    0 24px 72px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  font-family: var(--font-sans);
+  overflow: hidden;
+}
+
+.terminal-showcase .kiosk-layout-two {
+  max-width: 1260px;
+  gap: 20px;
+  align-items: stretch;
+  overflow: visible;
+}
+
+.terminal-showcase .kiosk-camera-section {
+  background: rgba(20, 18, 18, 0.88);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 20px;
+  padding: 16px;
+  gap: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
+}
+
+.terminal-showcase .camera-wrapper {
+  min-height: 400px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #0c0b0c;
+}
+
+.terminal-showcase .camera-overlay-message {
+  top: auto;
+  bottom: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  flex-direction: row;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(20, 18, 18, 0.82);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(240, 100, 42, 0.42);
+  color: #fdba74;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+.terminal-showcase .camera-status-bar {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 10px 14px;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 13px;
+}
+
+.terminal-showcase .camera-status-pill {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 11.5px;
+  padding: 4px 10px;
+}
+
+.terminal-showcase .camera-status-pill.ready {
+  background: rgba(79, 191, 139, 0.16);
+  border-color: rgba(79, 191, 139, 0.42);
+  color: #6ee7b7;
+}
+
+.terminal-showcase .kiosk-actions-section {
+  background: rgba(20, 18, 18, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 20px;
+  padding: 24px;
+  gap: 16px;
+  color: #ffffff;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.48);
+  overflow: visible;
+}
+
+.terminal-showcase .kiosk-greeting {
+  gap: 6px;
+}
+
+.terminal-showcase .greeting-eyebrow {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f0642a;
+}
+
+.terminal-showcase .kiosk-time {
+  font-family: var(--font-sans);
+  font-size: clamp(38px, 3.8vw, 52px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.terminal-showcase .kiosk-date {
+  margin: 2px 0 6px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.56);
+}
+
+.terminal-showcase .status-pill {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 11.5px;
+  padding: 5px 10px;
+}
+
+.terminal-showcase .status-pill.ok {
+  background: rgba(79, 191, 139, 0.14);
+  border-color: rgba(79, 191, 139, 0.35);
+  color: #6ee7b7;
+}
+
+.terminal-showcase .status-pill.info {
+  background: rgba(240, 100, 42, 0.14);
+  border-color: rgba(240, 100, 42, 0.35);
+  color: #fdba74;
+}
+
+.terminal-showcase .status-pill.warn {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.35);
+  color: #fcd34d;
+}
+
+.terminal-showcase .status-pill.error {
+  background: rgba(224, 104, 94, 0.14);
+  border-color: rgba(224, 104, 94, 0.35);
+  color: #fca5a5;
+}
+
+.terminal-showcase .kiosk-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.terminal-showcase .kiosk-admin-actions .btn-secondary {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.88);
+  min-height: 34px;
+  font-size: 12px;
+}
+
+.terminal-showcase .kiosk-admin-actions .btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+.terminal-showcase .today-records {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.terminal-showcase .today-records-title {
+  margin: 0 0 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.terminal-showcase .today-records p {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.terminal-showcase .today-records .record-success {
+  color: #6ee7b7;
+  font-size: 14px;
+}
+
+.terminal-showcase .today-records .record-error {
+  color: #fca5a5;
+  font-size: 14px;
+}
+
+.terminal-showcase .kiosk-quick-actions {
+  margin-top: 0;
+  gap: 10px;
+}
+
+.terminal-showcase .kiosk-btn {
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.terminal-showcase .kiosk-btn.entrada {
+  background: #ffffff;
+  color: #141212;
+}
+
+.terminal-showcase .kiosk-btn.entrada:hover:not(:disabled) {
+  background: #f3f4f6;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.36);
+}
+
+.terminal-showcase .kiosk-btn.entrada .kiosk-btn-icon {
+  background: rgba(240, 100, 42, 0.12);
+  color: #f0642a;
+}
+
+.terminal-showcase .kiosk-btn.entrada .kiosk-btn-sub {
+  color: rgba(20, 18, 18, 0.64);
+}
+
+.terminal-showcase .kiosk-btn.saida {
+  background: rgba(240, 100, 42, 0.16);
+  border-color: rgba(240, 100, 42, 0.42);
+  color: #ffffff;
+}
+
+.terminal-showcase .kiosk-btn.saida:hover:not(:disabled) {
+  background: rgba(240, 100, 42, 0.24);
+  border-color: rgba(240, 100, 42, 0.65);
+  transform: translateY(-1px);
+}
+
+.terminal-showcase .kiosk-btn.saida .kiosk-btn-icon {
+  background: rgba(240, 100, 42, 0.24);
+  color: #fdba74;
+}
+
+.terminal-showcase .kiosk-btn.saida .kiosk-btn-sub {
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.terminal-showcase .kiosk-code-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+
+.terminal-showcase .kiosk-code-form label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.72);
+  margin-bottom: 10px;
+}
+
+.terminal-showcase .code-form {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
+}
+
+.terminal-showcase .code-input,
+.terminal-showcase .code-select {
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-size: 13px;
+  padding: 0 12px;
+}
+
+.terminal-showcase .code-select option {
+  background: #1a1818;
+  color: #ffffff;
+}
+
+.terminal-showcase .code-input::placeholder {
+  color: rgba(255, 255, 255, 0.38);
+}
+
+.terminal-showcase .code-input:focus,
+.terminal-showcase .code-select:focus {
+  outline: none;
+  border-color: rgba(240, 100, 42, 0.65);
+  box-shadow: 0 0 0 3px rgba(240, 100, 42, 0.16);
+}
+
+.terminal-showcase .kiosk-code-form .btn-dark {
+  min-height: 40px;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #141212;
+  font-size: 12.5px;
+  font-weight: 600;
+  border: none;
+  padding: 0 14px;
+}
+
+.terminal-showcase .kiosk-code-form .btn-dark:hover:not(:disabled) {
+  background: #f3f4f6;
+}
+
+.terminal-showcase .kiosk-code-form .btn-dark:disabled {
+  opacity: 0.45;
+}
+
+@media (max-width: 1024px) {
+  .terminal-showcase .kiosk-layout-two {
+    grid-template-columns: 1fr;
+  }
+
+  .terminal-showcase .camera-wrapper {
+    min-height: 320px;
+  }
+}
+
+@media (max-width: 600px) {
+  .terminal-showcase {
+    padding: 12px;
+    border-radius: 16px;
+  }
+
+  .terminal-showcase .kiosk-quick-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .terminal-showcase .code-form {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
