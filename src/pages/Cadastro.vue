@@ -128,7 +128,7 @@ const handleSubmit = async () => {
         </p>
       </div>
       <div class="page-actions">
-        <router-link to="/" class="btn btn-secondary btn-sm">
+        <router-link to="/ponto" class="btn btn-secondary btn-sm">
           <IconScanFace :size="15" />
           Ir para o terminal
         </router-link>

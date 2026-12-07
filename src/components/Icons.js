@@ -100,6 +100,20 @@ export function IconLogin({ size = 22 } = {}) {
   ])
 }
 
+export function IconMail({ size = 18 } = {}) {
+  return strokeIcon(size, 1.9, [
+    rect(2, 4, 20, 16, 2),
+    path('m22 7-8.5 5.5a2 2 0 0 1-2 0L3 7'),
+  ])
+}
+
+export function IconLock({ size = 18 } = {}) {
+  return strokeIcon(size, 1.9, [
+    rect(3, 11, 18, 10, 2),
+    path('M7 11V7a5 5 0 0 1 10 0v4'),
+  ])
+}
+
 export function IconLogout({ size = 22 } = {}) {
   return strokeIcon(size, 2, [
     path('M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'),

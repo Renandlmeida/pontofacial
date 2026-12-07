@@ -59,7 +59,7 @@ const stats = computed(() => {
         <p class="page-subtitle">Seus registros de ponto dos últimos 7 dias.</p>
       </div>
       <div class="page-actions">
-        <router-link to="/" class="btn btn-secondary btn-sm">
+        <router-link to="/ponto" class="btn btn-secondary btn-sm">
           <IconScanFace :size="15" />
           Terminal de ponto
         </router-link>
@@ -135,7 +135,7 @@ const stats = computed(() => {
         <p class="empty-title">Nenhum registro encontrado</p>
         <p class="empty-desc">Seus registros de ponto aparecerão aqui após bater ponto no terminal.</p>
         <div class="page-actions">
-          <router-link to="/" class="btn btn-primary btn-sm">
+          <router-link to="/ponto" class="btn btn-primary btn-sm">
             <IconScanFace :size="15" /> Ir para o terminal
           </router-link>
         </div>
