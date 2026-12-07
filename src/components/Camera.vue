@@ -133,6 +133,12 @@ defineExpose({
       <span class="br" />
     </div>
 
+    <!-- Dynamic scanline + state ring -->
+    <div class="camera-scanfx" aria-hidden="true">
+      <span class="camera-ring" />
+      <span class="camera-scanline" />
+    </div>
+
     <!-- Top telemetry HUD -->
     <div v-if="camState === 'ready'" class="camera-hud-top">
       <span class="hud-badge ok" role="status" aria-live="polite">
