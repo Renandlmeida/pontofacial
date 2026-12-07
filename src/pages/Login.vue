@@ -92,10 +92,6 @@ const handleSubmit = async () => {
           <span class="brand-mark">
             <img src="/logo.png" alt="PontoFacial Logo" width="48" height="48" />
           </span>
-          <div>
-            <p class="auth-title">PontoFacial</p>
-            <p class="auth-sub">Gente &amp; Jornada</p>
-          </div>
         </div>
 
         <div class="auth-intro">
@@ -227,7 +223,7 @@ const handleSubmit = async () => {
   justify-content: center;
   min-height: 100vh;
   padding: 24px;
-  background: linear-gradient(135deg, #0F0520 0%, #1A0B2E 40%, #2A1B4A 100%);
+  background: linear-gradient(135deg, var(--navy) 0%, var(--purple-900) 45%, var(--purple-700) 100%);
 }
 
 .auth-card {
@@ -236,7 +232,7 @@ const handleSubmit = async () => {
   gap: 0;
   max-width: 960px;
   width: 100%;
-  background: #2A1F45;
+  background: var(--purple-900);
   border-radius: 24px;
   box-shadow: 0 32px 64px rgba(0, 0, 0, 0.4);
   overflow: hidden;
@@ -247,37 +243,35 @@ const handleSubmit = async () => {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  color: #F0EBF8;
+  color: var(--nav-text-active);
 }
 
-.auth-left .auth-title,
 .auth-left .auth-intro h1,
 .auth-left .field-label,
 .auth-left .auth-tab,
 .auth-left .checkbox-label,
 .auth-left .input-hint,
 .auth-left .auth-back {
-  color: #F0EBF8;
+  color: var(--nav-text-active);
 }
 
-.auth-left .auth-sub,
 .auth-left .auth-intro p {
-  color: #C4B4D8;
+  color: var(--nav-text);
 }
 
 .auth-left .input {
   background: rgba(255, 255, 255, 0.08);
   border-color: rgba(255, 255, 255, 0.15);
-  color: #F0EBF8;
+  color: var(--nav-text-active);
 }
 
 .auth-left .input::placeholder {
-  color: rgba(196, 180, 216, 0.5);
+  color: rgba(199, 203, 224, 0.55);
 }
 
 .auth-left .input:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(255, 127, 77, 0.15);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .auth-left .auth-tabs {
@@ -286,11 +280,11 @@ const handleSubmit = async () => {
 }
 
 .auth-left .auth-tab {
-  color: #C4B4D8;
+  color: var(--nav-text);
 }
 
 .auth-left .auth-tab.active {
-  color: #FFFFFF;
+  color: var(--white);
   background: rgba(255, 255, 255, 0.1);
   box-shadow: 0 1px 3px rgba(0,0,0,.1);
 }
@@ -304,8 +298,8 @@ const handleSubmit = async () => {
   height: 48px;
   border-radius: 12px;
   overflow: hidden;
-  background: rgba(74, 58, 122, 0.3);
-  border: 1px solid rgba(107, 91, 168, 0.4);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .auth-brand .brand-mark img {
@@ -315,7 +309,7 @@ const handleSubmit = async () => {
 }
 
 .auth-right {
-  background: linear-gradient(135deg, #4A3A7A 0%, #6B5BA8 100%);
+  background: linear-gradient(135deg, var(--purple-700) 0%, var(--purple-400) 100%);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -330,8 +324,8 @@ const handleSubmit = async () => {
   border-radius: 32px;
   overflow: hidden;
   box-shadow: 0 24px 48px rgba(0, 0, 0, 0.4);
-  background: rgba(74, 58, 122, 0.3);
-  border: 1px solid rgba(107, 91, 168, 0.4);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 .auth-right .logo-large img {
@@ -357,7 +351,7 @@ const handleSubmit = async () => {
   font-family: var(--font-serif);
   font-size: 28px;
   font-weight: 600;
-  color: #FFFFFF;
+  color: var(--white);
   letter-spacing: -0.02em;
 }
 

@@ -100,6 +100,14 @@ export function IconLogin({ size = 22 } = {}) {
   ])
 }
 
+export function IconChevronLeft({ size = 18 } = {}) {
+  return strokeIcon(size, 2, [polyline('15 18 9 12 15 6')])
+}
+
+export function IconChevronRight({ size = 18 } = {}) {
+  return strokeIcon(size, 2, [polyline('9 18 15 12 9 6')])
+}
+
 export function IconMail({ size = 18 } = {}) {
   return strokeIcon(size, 1.9, [
     rect(2, 4, 20, 16, 2),
