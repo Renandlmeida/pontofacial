@@ -1,5 +1,5 @@
 import { reactive } from 'vue'
-import { autenticarFuncionario } from './api'
+import { autenticarFuncionario, loginAdmin, USE_MOCK } from './api'
 
 // Autenticação (modo demonstração local).
 // Duas sessões independentes em sessionStorage — expiram ao fechar o navegador.
@@ -58,6 +58,18 @@ export function anySession() {
 // ---------- admin ----------
 
 export async function login(email, senha) {
+  if (!USE_MOCK) {
+    const usuario = await loginAdmin(email, senha)
+    const user = {
+      email: usuario.email || String(email).trim().toLowerCase(),
+      nome: usuario.nome || ADMIN_PROFILE.nome,
+      loginEm: new Date().toISOString(),
+    }
+    sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(user))
+    Object.assign(authUser, user)
+    return user
+  }
+
   // Simula latência de rede enquanto não há backend
   await new Promise((r) => setTimeout(r, 350))
 
