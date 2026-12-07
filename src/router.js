@@ -8,8 +8,8 @@ const router = createRouter({
     { path: '/', component: () => import('./pages/Login.vue'), meta: { guest: true, bare: true } },
     // Alias legado da tela de login
     { path: '/login', redirect: (to) => ({ path: '/', query: to.query }) },
-    // Terminal de ponto: requer sessão (admin ou funcionário)
-    { path: '/ponto', component: () => import('./pages/Ponto.vue'), meta: { requiresSession: true } },
+    // Terminal de ponto: requer sessão (admin ou funcionário), sem barra lateral
+    { path: '/ponto', component: () => import('./pages/Ponto.vue'), meta: { requiresSession: true, bare: true } },
     // Áreas administrativas: somente admin
     { path: '/cadastro', component: () => import('./pages/Cadastro.vue'), meta: { requiresAuth: true } },
     { path: '/admin', component: () => import('./pages/Admin.vue'), meta: { requiresAuth: true } },

@@ -1,9 +1,10 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { useRouter } from 'vue-router'
 import Camera from '../components/Camera.vue'
-import { loadModels, analyzeFace, getFaceDescriptor } from '../face'
+import { loadModels, analyzeFace } from '../face'
 import { punch } from '../api'
-import { authUser } from '../auth'
+import { authUser, funcLoggedIn, logout, logoutFuncionario } from '../auth'
 import { formatTimeBR, isFacialMethod } from '../utils/format'
 import {
   IconLogin,
@@ -13,9 +14,18 @@ import {
   IconScanFace,
   IconUserPlus,
   IconDashboard,
+  IconClock,
 } from '../components/Icons'
 
+const router = useRouter()
 const isAdmin = computed(() => Boolean(authUser.email))
+const isFunc = computed(() => funcLoggedIn())
+
+const handleLogout = () => {
+  if (authUser.email) logout()
+  else logoutFuncionario()
+  router.push('/')
+}
 
 const now = ref(new Date())
 const camStatus = ref('connecting')
@@ -233,9 +243,13 @@ const frameState = computed(() =>
               {{ modelsOk ? 'IA biométrica ativa' : modelsError ? 'Falha na IA' : 'Carregando IA…' }}
             </span>
           </div>
-          <div v-if="isAdmin" class="kiosk-admin-actions">
-            <router-link to="/cadastro" class="btn btn-secondary btn-sm"><IconUserPlus :size="14" /> Cadastrar profissional</router-link>
-            <router-link to="/admin" class="btn btn-secondary btn-sm"><IconDashboard :size="14" /> Painel admin</router-link>
+          <div class="kiosk-admin-actions">
+            <template v-if="isAdmin">
+              <router-link to="/cadastro" class="btn btn-secondary btn-sm"><IconUserPlus :size="14" /> Cadastrar profissional</router-link>
+              <router-link to="/admin" class="btn btn-secondary btn-sm"><IconDashboard :size="14" /> Painel admin</router-link>
+            </template>
+            <router-link v-else-if="isFunc" to="/meus-registros" class="btn btn-secondary btn-sm"><IconClock :size="14" /> Meus registros</router-link>
+            <button type="button" class="btn btn-secondary btn-sm" @click="handleLogout"><IconLogout :size="14" /> Sair</button>
           </div>
           <div class="kiosk-message-stack">
             <div v-if="loading" class="alert info" role="status" aria-live="assertive">
@@ -287,28 +301,39 @@ const frameState = computed(() =>
 </template>
 
 <style scoped>
+:global(.bare-screen:has(.terminal-showcase) .auth-theme-toggle) {
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(18, 16, 16, 0.65);
+  border-color: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+:global(.bare-screen:has(.terminal-showcase) .auth-theme-toggle:hover) {
+  color: #ffffff;
+  background: rgba(28, 25, 25, 0.85);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
 .terminal-showcase {
   position: relative;
-  min-height: calc(100dvh - 24px);
-  height: auto;
-  padding: 22px;
-  border-radius: 22px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 24px;
   background-color: #100e0f;
   background-image:
-    linear-gradient(135deg, rgba(14, 12, 13, 0.78) 0%, rgba(18, 14, 15, 0.68) 100%),
-    url('/login-bg.jpg');
-  background-size: cover;
-  background-position: center center;
-  box-shadow:
-    0 24px 72px rgba(0, 0, 0, 0.48),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    radial-gradient(circle at 82% 18%, rgba(240, 100, 42, 0.14), transparent 46%),
+    radial-gradient(circle at 14% 82%, rgba(66, 71, 105, 0.18), transparent 46%);
   font-family: var(--font-sans);
-  overflow: hidden;
+  overflow-x: hidden;
 }
 
 .terminal-showcase .kiosk-layout-two {
-  max-width: 1260px;
+  width: 100%;
+  max-width: 1180px;
   gap: 20px;
   align-items: stretch;
   overflow: visible;
@@ -636,8 +661,7 @@ const frameState = computed(() =>
 
 @media (max-width: 600px) {
   .terminal-showcase {
-    padding: 12px;
-    border-radius: 16px;
+    padding: 16px 12px;
   }
 
   .terminal-showcase .kiosk-quick-actions {
